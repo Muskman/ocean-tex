@@ -280,7 +280,7 @@ Energy-efficient Multi-agent Trajectory Planning in Uncertain Ocean Environments
 }
 
 
-\author{Lavish Arora, Basil M. Idrees and Ketan Rajawat$^{*}$% <-this % stops a space
+% \author{Lavish Arora, Basil M. Idrees and Ketan Rajawat$^{*}$% <-this % stops a space
 % \thanks{*This work was not supported by any organization}% <-this % stops a space
 %\thanks{$^{1}$A is with Faculty of Electrical Engineering, Mathematics and Computer Science,
 %        University of Twente, 7500 AE Enschede, The Netherlands
@@ -288,7 +288,7 @@ Energy-efficient Multi-agent Trajectory Planning in Uncertain Ocean Environments
 %\thanks{$^{2}$B is with the Department of Electrical Engineering, Wright State %University,
 %        Dayton, OH 45435, USA
 %        {\tt\small b.d.researcher@ieee.org}}%
-}
+% }
 
 
 \begin{document}
@@ -309,11 +309,15 @@ Energy-efficient Multi-agent Trajectory Planning in Uncertain Ocean Environments
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{INTRODUCTION}\label{intro}
 
-The ocean holds immense strategic and resource value, making autonomous machines increasingly important for managing tasks in remote and often hazardous marine environments. Unmanned Surface Vehicles (USVs) play a key role in replacing manned missions, particularly in exploring and navigating distant sea areas. USVs rely heavily on their ability to navigate efficiently, requiring sophisticated path-planning strategies to select the most appropriate route from start to target. Critical factors such as collision avoidance, energy and fuel efficiency, control limits and formation navigation must be considered to ensure the safety, reliability and usability of the vehicles, manage energy resources, and meet mission requirements. Path-planning algorithms in ocean environment rely on forecasts from meteorological and oceanographic agencies. The growing use of AUVs across sectors such as environmental monitoring, resource exploration, maritime cargo transport and military operations underscores the importance of developing advanced path-planning tools that can address these complex demands and incorporate advanced forecasting models. 
 
-The ocean currents cannot be accurately predicted. Instead, various meteorological or oceanographic agencies \cite{OceanPre5:online, HomeMerc95:online,HomeCMEM4:online,NOAATide1:online} employ ensemble forecasting, a technique that captures the measurement uncertainty inherent to the prediction process, by providing a range of possible ocean current forecasts \cite{Abetterw28:online, gneiting2005weather}. It has been observed that summary statistics, such as the average currents, cannot generally be used for path planning, as these may yield sub-optimal and potentially unsafe trajectories \cite{yoo2021path}. Instead, the ensemble forecasts should be directly employed to obtain trajectories that minimize the average energy. 
 
-We consider the problem of designing an energy-optimal trajectory for unmanned surface vehicle(s) (USVs) in an ocean environment using ensemble forecasts. Such forecasts are usually made available by various meteorological or oceanographic agencies, such as \cite{OceanPre5:online, HomeMerc95:online,HomeCMEM4:online,NOAATide1:online} and may be considered as noisy predictions of the actual ocean currents.
+The oceans cover around 70\% of the earth's surface and holds immense strategic and resource value, making autonomous machines increasingly important for managing tasks in marine environments. Teams of autonomous Unmanned Surface Vehicles (USVs) play a key role in shipping, oceanographic research, environmental monitoring, inspection and cleansing, military applications, search and rescure operations replacing manned missions. For long term missions an efficient navigation approach is critical for such applications. USV's can harness the ocean currents to navigate efficiently thus saving on energy and fuel. 
+
+USV trajectory planning algorithms in ocean environments rely on ocean current forecasts from meteorological and oceanographic agencies \cite{OceanPre5:online, HomeMerc95:online,HomeCMEM4:online,NOAATide1:online}. These agencies employ ensemble forecasting, a technique that captures the measurement uncertainty inherent to the prediction process, by providing a range of possible ocean current forecasts \cite{Abetterw28:online, gneiting2005weather}. It has been observed that summary statistics, such as the average currents, cannot generally be used for path planning, as these may yield sub-optimal and potentially unsafe trajectories \cite{yoo2021path}. Probabilistic forecast models also loose rich nuances of the underlying ocean current fields captured by the ensemble forecasts. The growing use of AUVs across various sectors underscores the importance of developing advanced trajectory planning tools that can incorporate advanced forecasting models. Motivated by this, the work considers the problem of designing a fixed time energy-optimal trajectory for unmanned surface vehicle(s) (USVs) in an ocean environment using ensemble forecasts. 
+
+
+
+% Such forecasts are usually made available by various meteorological or oceanographic agencies, such as \cite{OceanPre5:online, HomeMerc95:online,HomeCMEM4:online,NOAATide1:online} and may be considered as noisy predictions of the actual ocean currents.
 
 \begin{figure}
 	\centering
@@ -322,25 +326,33 @@ We consider the problem of designing an energy-optimal trajectory for unmanned s
 	\label{navig}
 \end{figure}
 
-\subsection{Contributions}
 
-\begin{enumerate}
-	\item We formulate the multi-agent energy-efficient trajectory optimization problem as an instance of stochastic non-convex optimization problem. This allows us to leverage SCA based methods for solving the problem.
-	\item We use a recent state of the art SCA algorithm CoSTA \col{cite CoSTA} for solving the multi-agent trajectory planning problem. Additionally, we derive the assumptions under which the algorithm converges to a stationary point of the problem. 
-	\item We demonstrate the performance of our approach on synthetic and real environment ocean data and compare it with state of the art methods.
-\end{enumerate}
+% \section{RELATED WORK}
 
+% Single agent path planning in deterministic flow fields is a classical problem. The problem has been tackled using optimization/optimal control, graph-based search methods, sampling-based methods and even metaheuristics such as genetic algorithm. 
 
-\section{RELATED WORK}
-Single agent path planning in deterministic flow fields is a classical problem. The problem has been tackled using optimization/optimal control, graph-based search methods, sampling-based methods and even metaheuristics such as genetic algorithm. 
+% The presence of uncertainty in the flow field forecasts is inevitable rendering the path planning problem more challenging. Many works model uncertainty in the flow forecasts using either a probability distribution or an ensemble of probable flow field candidates. Ensemble methods are readily utilized for ocean flow forecasting as the forecasts contain rich information about the uncertainty in the underlying flows. Thus approaches utilizing the probabilistic flow fields operate with restricted information and do not harnesses the full information in the forecasts.     
 
-The presence of uncertainty in the flow field forecasts is inevitable rendering the path planning problem more challenging. Many works model uncertainty in the flow forecasts using either a probability distribution or an ensemble of probable flow field candidates. Ensemble methods are readily utilized for ocean flow forecasting as the forecasts contain rich information about the uncertainty in the underlying flows. This rich information is generally lost when using a probabilistic forecasting model. Thus approaches utilizing the probabilistic flow fields operate with restricted information and do not harnesses the full information in the forecasts.     
+Trajectory planning in deterministic flow fields is a classical problem. The problem has been tackled using optimization/optimal control, graph-based search methods, sampling-based methods and even metaheuristics such as genetic algorithm. \col{add citations}
 
-There are only a countable number of approaches that employ ensemble forecasts based path planning. Earlier methods [26-28] solve the deterministic problem for each ensemble and and then select the best solution based on its cost on rest of the ensemble members. This simplistic divide and conquer approach may not guarantee a feasible solution let alone a optimal one. The Monte Carlo Tree Search (MCTS) approach aims to find vehicle controls that minimize the mean square distance to the goal across the full set of ensemble-induced trajectories. However, the search space for this approach grows significantly, making it computationally expensive, particularly when incorporating variable velocity control for planning energy-efficient trajectories. This issue is further exacerbated in multi-agent setting. Additional computation load of replanning would also be required as the method does not extend to time-varying flows.
+There are only a countable number of approaches that employ ensemble forecasts based path planning. Earlier methods [26-28] solve the deterministic problem for each ensemble and then select the best solution based on its cost on rest of the ensemble members. This simplistic divide and conquer approach may not guarantee a feasible solution let alone a optimal one. The Monte Carlo Tree Search (MCTS) approach aims to find vehicle controls that minimize the mean square distance to the goal across the full set of ensemble-induced trajectories. However, the search space for this approach grows significantly, making it computationally expensive, particularly when incorporating variable velocity control for planning energy-efficient trajectories. This issue is further exacerbated in multi-agent setting. Additional computation load of replanning would also be required as the method does not extend to time-varying flows.
 
 A new grid and graph based search method \cite{nunez2023risk} optimizes a user specified risk tolerance in the form of Conditional Value-at-Risk (CVaR) to optimize for fuel costs and safety constraints. This method alleviates the computational shortcomings of above approach but does not allow for fine-grained search that is possible in a continuous space formulation required in smaller estuary-like environments. The method does not extend to the multi-agent setting but can be used to initialize feasible trajectories for individual agents in our approach.
 
-Authors in \cite{albarakati2021multiobjective} pose a risk averse path planning using the CVaR metric to optimize for a multi-objective problem with minimum time and energy objective. The Pareto solution curve is built by solving a series of non-convex minimum time (one for each ensemble) and minimum energy optimization problems using the IPOPT solver. Although the formulation is very close to ours it does not consider multiple agents, obstacle avoidance and formation constraints. Also, instead of using the conventional interior point method from the IPOPT solver for optimization we use the novel specialized CoSTA \col{cite CoSTA} algorithm proposed in our earlier work. The algorithm is specifically designed for solving stochastic non-convex optimization problems and guarantees accelerated convergence to the stationary point. 
+Authors in \cite{albarakati2021multiobjective} pose a risk averse trajectory planning using the CVaR metric to optimize for a multi-objective problem with minimum time and energy objective. The Pareto solution curve is built by solving a series of non-convex minimum time (one for each ensemble) and minimum energy optimization problems using the IPOPT solver. Although the fixed time minimum energy formulation is very close to ours it does not consider multiple agents, obstacle avoidance and formation constraints. Since their problem also considers velocity and acceleration as optimizataion variables the problem size grows prohibitively large for multi-agent setting with large number of ensembles. In contrast we consider optimizing only for trajectory waypoints as for long term missions the velocity and accelerations are typically handled by lower level controllers to handle the variations in the actual and predicted flow fields. This allows us to keep the problem size tractable for large number of agents and ensembles.
+
+Our work builds on and extends the simplified stochastic convex formulation for a single agent and simplified ocean current model considered in \cite{sanyal2025stochastic}. The problem is extended to mult-agent setting and generalized ensemble forecast model in \cite{idrees2025constrained} and \cite{idrees2024non}. The authors propose a general constrained stochastic non-convex optimization problem solver using acclerated momentum based successive convex approximation algorithm CoSTA \cite{idrees2024constrained}. The algorithm is shown to converge at a near-optimal rate to a stationary point of the problem. Although we apply the CoSTA algorithm to solve the problem, we extend the formulation to include formation constraints. We also outline the surrogate functions for the intermediate convex subproblems. Furthermore, we benchmark the approach with state of the art methods on time-varying and real ocean current data. We show that, the proposed approach is able to find trajectories with minimum energy consumption and require a fraction of time as compared to state of the art optimization based methods.
+
+% Also, instead of using the conventional interior point method from the IPOPT solver for optimization we use the novel specialized CoSTA \col{cite CoSTA} algorithm proposed in our earlier work. The algorithm is specifically designed for solving stochastic non-convex optimization problems and guarantees accelerated convergence to the stationary point. 
+
+\subsection{Contributions}
+
+\begin{enumerate}
+	\item We formulate the multi-agent energy-efficient trajectory optimization problem as an instance of stochastic non-convex optimization problem. This allows us to leverage state-of-the-art SCA based methods for solving the problem.
+	\item We use a recent state of the art SCA algorithm CoSTA \col{cite CoSTA} for solving the multi-agent trajectory planning problem. Additionally, we derive the assumptions under which the algorithm converges to a stationary point of the problem. 
+	\item We demonstrate the performance of our approach on synthetic and real environment ocean data and compare it with state of the art trajectory planning methods.
+\end{enumerate}
+
 
 \iffalse
 \section{CONVERGENCE of CoSTA}
@@ -380,11 +392,11 @@ In this section we layout the reqularity conditions for the problem \eqref{pcs} 
 
 \section{Problem Formulation}\label{sec:pf}
 
-In this section, we formulate the problem of designing the energy-optimal trajectories of $N$ agents, while avoiding $N_{obs}$ obstacles. Mathematically, the problem entails finding a collection of $T$ waypoints $\{\x_n(\tau)\}_{\tau=1}^T$ for each agent $n \in [1, \cdots, N]$, collected in the super-vector $\underbar{\x} \in \Rn^{2NT}$. The waypoints are equally spaced at intervals of $\Delta t = T^f/T$ seconds where $T^f$ is the given time horizon for $n^{th}$ agent. The $n^{th}$ agent starts at a given location $\x_n^s $ and wants to reach the goal location $\x_n^g$, such that $\x_n(T) = \x_n^g$. For collision avoidance, we assume that the agents and the obstacles have a circular shape with radii $r_n$ and $\{r_j^o\}_{j=1}^{N_{obs}}$, respectively. Finally, consider the agent's movement from $\x_n(\tau)$ to $\x_n(\tau+1)$, where $0\leq \tau \leq T-1$. The control input \textemdash\ and consequently, the energy \textemdash\ for the given time inverval $\tau$ can be considered proportional to the quantity $\norm{\x_n(\tau+1) - \x_n(\tau) - \vartheta(\x_n(\tau),\xib,\tau)\Delta t}^2$. Here, the term $\vartheta(\x_n(\tau),\xib,\tau)\Delta t$ approximates the $n^{th}$ vehicle's displacement without any control input at time index $\tau$. Hence, the vehicle should seek to minimize the cumulative energy input while ensuring that the magnitude of the control input does not exceed the vehicle specifications, denoted by $v_n^{\max}$. In summary, the considered problem can be written as 
+In this section, we formulate the problem of designing the energy-optimal trajectories of $N$ agents, while avoiding $N_{obs}$ obstacles. Mathematically, the problem entails finding a collection of $T$ waypoints $\{\x_n(\tau)\}_{\tau=1}^T$ for each agent $n \in [1, \cdots, N]$, collected in the super-vector $\underbar{\x} \in \Rn^{2NT}$. The waypoints are equally spaced at intervals of $\Delta t = T^f/T$ seconds where $T^f$ is the given time horizon for $n^{th}$ agent. The $n^{th}$ agent starts at a given location $\x_n^s $ and wants to reach the goal location $\x_n^g$, such that $\x_n(T) = \x_n^g$. For collision avoidance, we assume that the agents and the obstacles have a circular shape with radii $r_n$ and $\{r_j^o\}_{j=1}^{N_{obs}}$, respectively. Finally, consider the agent's movement from $\x_n(\tau)$ to $\x_n(\tau+1)$, where $0\leq \tau \leq T-1$. The control input \textemdash\ and consequently, the energy \textemdash\ for the given time inverval $\tau$ can be considered proportional to the quantity $\norm{\x_n(\tau+1) - \x_n(\tau) - \vartheta(\x_n(\tau),\xib,\tau)\Delta t}^2$. Here, the term $\vartheta(\x_n(\tau),\xib,\tau)\Delta t$ approximates the $n^{th}$ vehicle's displacement without any control input at time index $\tau$. Hence, the vehicle should seek to minimize the cumulative energy input while ensuring that the magnitude of the control input does not exceed the vehicle specifications, denoted by $v_n^{\max}$. In summary, the problem can be written as 
 \begin{subequations}\label{eqmp}
 	\begin{align}
 		\min_{\underbar{\x}} &\sum_{n=1}^N  \sum_{\tau=0}^{T-1} \EE[\norm{\x_n(\tau+1) - \x_n(\tau) - \vartheta(\x_n(\tau),\xib,\tau) \Delta t}^2] \label{eqmpa} \\
-		\text{s. t. } &  \x_n(T) = \x^g_n  \label{eqmp:term}\\
+		\text{s.t. } &  \x_n(T) = \x^g_n  \label{eqmp:term}\\
 		&F \ubx - b = 0 \label{eqmp:fc} \\
 		&\norm{\x_n(\tau) - \x^o} \geq r^o + r_n, \hspace{1cm} \forall ~\tau, n \label{eqmp:nc_obs1}  \\
 		&\norm{\x_i(\tau) - \x_j(\tau)} \geq r_i + r_j, \hspace{1cm} \forall ~\tau, i\neq j \label{eqmp:nc_obs2} \\
@@ -426,15 +438,22 @@ The above Multi-agent trajectory optimization problem \eqref{eqmpa}-\eqref{eqmp:
 \vspace{0.1cm} \noindent\textbf{Problem S:} (Stochastic Non-convex Optimization Problem) \vspace{-0.1cm}
 \begin{align}\label{pcs}
 	\min_{\ubx} & ~ \E{f(\ubx,\xib)} \tag{$\mathcal{P}_S$}\\
-	\text{s. t. } & ~ g_i(\ubx) \leq 0, & i = 1, \ldots, I  \nonumber  \\
-	& ~ h_j(\ubx) = 0, & j = 1, \ldots, J	\nonumber
+	\text{s. t. } & ~ \mathbf{g}(\ubx) \leq 0 \nonumber  \\
+	& ~ \mathbf{h}(\ubx) = 0	\nonumber
 \end{align}
 
-\noindent where $\ubx$ is the vector of stacked waypoints $x_n(\tau) \in \mathbb{R}^d$ at all time indexes $\tau$ over the planning horizon $T$ for all the agents $n \in [1,\dots,N]$ . Essentially, $\ubx = [\x_1^\top \dots \x_N^\top]^\top ~ \in \mathbb{R}^{dNT}$  with $\x_n = [x_n(1)^\top \dots x_n(T)^\top]^\top$. The objective function $f$ represents the energy cost i.e. control effort of the agent trajectories, $g_i$ commonly represent obstacle and inter-agent collision avoidance and displacement limit constraints. Finally, the equality constraints $h_j$ encodes desired initial, intermediate and final positions, also formation constraints. 
+\noindent where $\ubx$ is the vector of stacked waypoints $x_n(\tau) \in \mathbb{R}^d$ at all time indexes $\tau$ over the planning horizon $T$ for all the agents $n \in [1,\dots,N]$ . Essentially, $\ubx = [\x_1^\top \dots \x_N^\top]^\top ~ \in \mathbb{R}^{dNT}$  with $\x_n = [x_n(1)^\top \dots x_n(T)^\top]^\top$. The objective function $f$ represents the energy cost i.e. control effort of the agent trajectories, $\mathbf{g}$ commonly represent obstacle and inter-agent collision avoidance and displacement limit constraints. Finally, the equality constraints $\mathbf{h}$ encodes desired initial, intermediate and final positions, also formation constraints. 
 
 In general it is challenging to solve the non-convex problem directly. A popular strategy is to use Successive Convex Approximation (SCA) \cite{liu2019stochastic}. Starting from an initial point $\ubx^0$ SCA proceed by constructing a convex approximation of the original problem at the current iterate $\ubx^k$. The convex problem is then solved to generate the next iterate $\ubx^{k+1}$. The process is repeated until convergence. 
 
-Recently, advances have been made to solve stochastic non-convex optimization problem of the form \eqref{pcs} \cite{cannelli2017asynchronous1}. Stochastic successive convex approximation \cite{liu2019stochastic,ye2019stochastic} are a promising tools in this regard. Rather than using a general purpose solver we aim to solve the stochastic optimization problem using a specialized accelerated momentum based Stochastic SCA solver developed in our recent work \cite{idrees2024constrained}. The advantage of using such an accelerated solver is that it can surpass general non-convex optimization methods that do not use momentum based updates. As we show in our results section that our method is able to escape shallow local minima and achieves a faster convergence than state of the art methods.     
+Recently, advances have been made to solve stochastic non-convex optimization problem of the form \eqref{pcs} \cite{cannelli2017asynchronous1}. Stochastic successive convex approximation \cite{liu2019stochastic,ye2019stochastic} are a promising tools in this regard. Rather than using a general purpose solver we aim to solve the stochastic optimization problem using a specialized accelerated momentum based Stochastic SCA solver developed in our recent work \cite{idrees2024constrained}. The advantage of using such an accelerated solver is that it can surpass general non-convex optimization methods that do not use momentum based updates. As we show in our results section that our method is able to escape shallow local minima and achieves a faster convergence than state of the art methods.
+
+\noindent \textbf{Problem M:} (Robot-Level Optimization Problem) \vspace{-0.1cm}
+\begin{align}\label{pcm}
+	\min_{\ubx} & ~ \E{{f_n}(\x_n,\xib)} ~ + \sum_{m \in \mathcal{N}_n} f_{nm}(\x_n,\x_m) \tag{$\mathcal{P}_M$}\\
+	\text{s. t. } & ~ \mathbf{g}_n(\ubx_n) \leq 0 \nonumber  \\
+	& ~ \mathbf{h}_n(\ubx_n) = 0	\nonumber
+\end{align}
 
 \section{PROPOSED METHODOLOGY}
 
@@ -504,19 +523,20 @@ The choice of the step-size and momentum rules are similar to those in \cite{cut
 \end{align}
 with $\eta^0 = \frac{\bar{k}}{w^{1/3}}$. Such a choice is adapts to the gradient norm and is known to reduce the bias as well as the variance of the resulting gradient estimate \cite{tran2019hybrid}. The overall algorithm is summarized in Algorithm \ref{algo1}.
 
+In the following subsections, we outline the choice of surrogate functions for the objective function and various constraints.
 
 \subsection{Choice of surrogate functions}
 \paragraph{Objective Function}
 To create the surrogate function of the minimun energy objective we first express the function compactly as follows: 
 \begin{equation}\label{eq:compactObj}
 	\begin{aligned}
-		\sum_{n=1}^N  \sum_{\tau=0}^{T-1} &\norm{\x_n(\tau+1) - \x_n(\tau) - \vartheta(\x_n(\tau),\xib,\tau) \Delta t}^2 \\ 
-		= &\sum_{n=1}^N  \sum_{\tau=0}^{T-1} \norm{A_n(\tau)\ubx - B_n(\tau){\boldsymbol{\vartheta}}(\ubx,\xib)\Delta t}^2 \\
-		=& \norm{A\ubx - B\boldsymbol{\vartheta}(\ubx,\xib)\Delta t}^2
+		\sum_{n=1}^N  \sum_{\tau=0}^{T-1} &\norm{\x_n(\tau+1) - \x_n(\tau) - \vartheta(\x_n(\tau),\xib,\tau) \Delta t}^2_2 \\ 
+		= &\sum_{n=1}^N  \sum_{\tau=0}^{T-1} \norm{A_n(\tau)\ubx - B_n(\tau){\boldsymbol{\vartheta}}(\ubx,\xib)\Delta t}^2_2 \\
+		=& \norm{A\ubx - B\boldsymbol{\vartheta}(\ubx,\xib)\Delta t}^2_2
 	\end{aligned} 	
 \end{equation}
 
-where $\boldsymbol{\vartheta}(\ubx,\xib)$ is the vector that collects the velocity at all the points in the joint trajectory vector $\ubx$ and $B_n(\tau)$ is the matrix that selects the corresponding elements $\vartheta(\x_n(\tau),\xib,\tau)$ from it. Similarly $A_n(\tau)$ creates a finite difference between consecutive poses in the trajectory of the $n^\text{th}$ agent. We can further write the whole objective function compactly as $\norm{A\ubx - B\boldsymbol{\vartheta}(\ubx,\xib)\Delta t}^2$ where $A$ and $B$ stack the matrices $A_n(\tau)$ and $B_n(\tau)$ respectively over all time instants $\tau\in\{1,2,\cdots,T-1\}$ and for all agents.
+where $\boldsymbol{\vartheta}(\ubx,\xib)$ is the vector that stacks the velocity at all the points in the joint trajectory vector $\ubx$ and $B_n(\tau)$ is the matrix that selects the corresponding elements $\vartheta(\x_n(\tau),\xib,\tau)$ from it. Similarly $A_n(\tau)$ creates a finite difference between consecutive poses in the trajectory of the $n^\text{th}$ agent. We can further write the whole objective function compactly as $\norm{A\ubx - B\boldsymbol{\vartheta}(\ubx,\xib)\Delta t}^2$ where $A$ and $B$ stack the matrices $A_n(\tau)$ and $B_n(\tau)$ respectively over all time instants $\tau\in\{1,2,\cdots,T-1\}$ and for all agents.
 
 Now, to create the surrogate we can linearize the non-convex ocean current field at the current estimate of the trajectory $\ubx^k$
 
@@ -534,10 +554,10 @@ Similar to the objective funtion we can write the LHS of the control limit const
 
 \begin{equation}\label{eq:compactC}
 	\begin{aligned}
-		\norm{\x_n(\tau+1) - \x_n(\tau) - \E{\vartheta(\x_n(\tau),\xib,\tau)}\Delta t} \\ = \norm{A_n(\tau)\ubx - B_n(\tau)\bar{\boldsymbol{\vartheta}}(\ubx,\xib)\Delta t}
+		\norm{\x_n(\tau+1) - \x_n(\tau) - \E{\vartheta(\x_n(\tau),\xib,\tau)}\Delta t} \\ = \norm{A_n(\tau)\ubx - B_n(\tau)\bar{\boldsymbol{\vartheta}}(\ubx)\Delta t}
 	\end{aligned}
 \end{equation}
-where $\bar{\boldsymbol{\vartheta}} = \E{\boldsymbol{\vartheta}}$, now since both LHS and RHS of the inequality are positive we square both sides and find the convex surrogate of the LHS by approximation $\hat{\boldsymbol{\vartheta}}$ as in \eqref{eq:approxV} and substituting in square of \eqref{eq:compactC}
+where $\bar{\boldsymbol{\vartheta}} = \E{\boldsymbol{\vartheta}}$, now since both LHS and RHS of the inequality are positive we square both sides and find the convex surrogate of the LHS by approximation $\bar{\boldsymbol{\vartheta}}$ as in \eqref{eq:approxV} and substituting in square of \eqref{eq:compactC}
 
 \paragraph{Collision avoidance constraint \eqref{eqmp:nc_obs1}}
 
@@ -545,28 +565,28 @@ Firstly, we express the obstacle aviodance constraint in \eqref{eqmp:nc_obs1} fo
 \begin{equation}\label{eq:compactC1}
 	\begin{aligned}
 		\norm{\x_n(\tau) - \x^o} &\geq r^o + r_n \\
-		- \norm{B_n(\tau)\ubx - \x^o}^2 &\leq (r^o + r_n)^2
+		- \norm{B_n(\tau)\ubx - \x^o}^2 &\leq -(r^o + r_n)^2
  	\end{aligned}
 \end{equation}
 Now we linearize the non-convex part of LHS aroun $\ubx^k$ and subtract RHS from both sides to obtain the convex and smooth surrogate of the constraint:
 \begin{equation}
 	\begin{aligned}
-		2 (\x^o -{B_n(\tau)}{\ubx^k})^\top B_n(\tau) \ubx + \qquad \qquad \qquad\qquad \\ \norm{B_n(\tau)\ubx^k}^2 - \norm{\x^o}^2 - (r^o + r_n)^2 \leq 0
+		2 (\x^o -{B_n(\tau)}{\ubx^k})^\top B_n(\tau) \ubx + \qquad \qquad \qquad\qquad \\ \norm{B_n(\tau)\ubx^k}^2 - \norm{\x^o}^2 + (r^o + r_n)^2 \leq 0
 	\end{aligned}
 \end{equation}
 We apply a similar technique over the inter agent collision avoidance constraint \eqref{eqmp:nc_obs2}
 \begin{equation}\label{eq:compactC2}
 	\begin{aligned}
 		\norm{\x_i(\tau) - \x_j(\tau)} &\geq r_i + r_j \\
-		- \norm{(B_i(\tau)-B_j(\tau))\ubx}^2 &\leq (r_i + r_j)^2\\
-		- \norm{C_{ij}(\tau)\ubx}^2 &\leq (r_i + r_j)^2
+		- \norm{(B_i(\tau)-B_j(\tau))\ubx}^2 &\leq -(r_i + r_j)^2\\
+		- \norm{C_{ij}(\tau)\ubx}^2 &\leq -(r_i + r_j)^2
  	\end{aligned}
 \end{equation}
 where $C_{ij}(\tau) = B_i(\tau)-B_j(\tau)$
 The surrogate after linearizing the non-convex part in \eqref{eq:compactC2} is
 \begin{equation}
 	\begin{aligned}
-		-2{\ubx^k}^\top C_{ij}(\tau)^\top C_{ij}(\tau) \ubx + \norm{C_{ij}(\tau) \ubx^k}^2 - (r_i + r_j)^2 \leq 0
+		-2{\ubx^k}^\top C_{ij}(\tau)^\top C_{ij}(\tau) \ubx + \norm{C_{ij}(\tau) \ubx^k}^2 + (r_i + r_j)^2 \leq 0
 	\end{aligned}
 \end{equation}
 
@@ -641,7 +661,7 @@ with $\Omega_m = \begin{bmatrix}
 	0 & -\omega_m \\ \omega_m & 0
 \end{bmatrix}$, here $\q_m$ is the centre and $\omega_m$, $\delta_m$ are parameters related to its strength and radius of the $m^{\text{th}}$ vortex. We generate current predictions by adding noise as follows: 
 \begin{align}\label{eqmp:nm}
-	&\vartheta(\q,\xib) = \vartheta(\q)(\mathbf{I} + diag(\mathbf{e}(\xib)) ),
+	&\vartheta(\q,\xib) = ( \mathbf{I} + diag(\mathbf{e}(\xib)) ) \vartheta(\q),
 \end{align}
 where $\mathbf{e(\xib)} \sim \mathcal{N} (\mathbf{0}, \sigma^2 \mathbf{I})$. As stated earlier, neither the true ocean currents nor the noise model is known to the vehicle, which can only query the predictor for noisy realizations $\vartheta(\q,\xib)$ of the currents. 
 
@@ -683,8 +703,15 @@ where, $\q_m^s$ and $\q_m^e$ are start and end position of the $m^\text{th}$ vor
 	\end{tabular}}
 \end{table}
 
+\subsection*{Case S3}
+This case considers navigation with formation constraints in static and time-varying ocean environments. The time-varying environment is created using $M=2$ Lamb vortices, each with moving centers as the following
+\begin{equation}
+	\q_m(t) = (1 - t/T) \q_m^s  + (t/T)\q_m^e    
+\end{equation}
+where, $\q_m^s$ and $\q_m^e$ are start and end position of the $m^\text{th}$ vortex. In this environment 4 agents with $r = 5m$ and $v^{\max} = 5m/s$ seek to move in a box formation. For this case we test the scalability of the algorithms for different mission time $T_f = \{50,200\}$ seconds and various discretization time $\Delta t$ seconds. This leads to problems of varying size and complexity alllowing us to test the scalability of the algorithms.
+
 \subsection*{Case R1}
-For Case R1  we test our algorithm on real ocean environment data from ROMS dataset [9] Southern California Bight area collected on $10^\text{th}$ August 2018. We consider two agents navigating in a $40,000 Km^2$ environment avoiding multiple circular prohibitive zones that may contain islands or ecologically preserved areas. The ocean currents vary from $0.001 m/s$ to $0.69 m/s$, and the agents can travel at a maximum speed of $v^{\max} = 1 m/s$. Ensemble forecasts are generated by adding noise to the ocean currents $\vartheta(\q)$ as in eq. \eqref{eqmp:nm}. The mission times are estimated first, by finding $T_f^{\min}$ i.e. the minimum time required to navigate the distance in a straigt line at maximum speed and then adding an allowable delay factor $d$ to obtain the mission time $T_f = T_f^{\min}(1+d)$
+For Case R1  we test our algorithm on real ocean environment data from ROMS dataset [9] Southern California Bight area collected on $10^\text{th}$ August 2018. We consider two agents navigating in a $40,000 Km^2$ environment avoiding multiple circular prohibitive zones that may contain islands or ecologically preserved areas. The ocean currents vary from $0.001 m/s$ to $0.69 m/s$, and the agents can travel at a maximum speed of $v^{\max} = 1 m/s$. Ensemble forecasts are generated by adding noise to the ocean currents $\vartheta(\q)$ as in eq. \eqref{eqmp:nm}. The mission times are estimated first, by finding $T_f^{\min}$ i.e. the minimum time required to navigate the distance in a straight line at maximum speed and then adding an allowable delay factor $d$ to obtain the mission time $T_f = T_f^{\min}(1+d)$
 
 We select four configurations as a combination of different start, goal and prohibitive zone locations namely {C1,C2,C3,C4}. Subsequently, we run monte carlo simulations for different values of ensemble noise parameter $\sigma = \{0.1,0.2,0.3\}$ and allowable delay factor $d = \{0.2,0.4,0.6\}$ over the four configurations.
 
@@ -724,7 +751,6 @@ The proposed algorithm EcoNavSCA needs a feasible initial trajectory. Finding a 
 
 \noindent\textbf{Convex subproblems solution} 
 The subproblems for EcoNavSCA are Quadratic Constrained Quadratic Programs (QCQP), we solve them using MATLAB fmincon function \cite{Linearor92:online}.
-
 \iffalse
 \paragraph{Comparison with classical stochastic SCA}
 
@@ -796,6 +822,8 @@ Fig. \label{figmp:lamb-b} reports the average energy consumed, number of correct
 \subsection*{Case S2: Time-varying ocean environment}
 For the S2 experiment we test our algorithm's performance on multi-agent formation navigation in a time-varying environment. Note that for this case STOMP and EESTO are not applicable as they are unable to handle formation navigation. Also these algorithms would require frequent replanning for a time-varying environment. For this case we benchmark our algorithm against the solution of a direct interior point method which is the solution of Minimum Energy Problem (MEP) \cite{albarakati2021multiobjective} with formation constraints. The comparison metrics for the two algorithms are shown in tab.  Fig. shows the evolution of trajectory for EcoNavSCA in the time-varying environment. Although both algorithms generate feasible trajectories for the agents in formation, note that IPM based direct optimization methods \cite{albarakati2021multiobjective} gets stuck in a poor local minimum while our method EcoNavSCA is able to achieve a  lower energy path for the problem.  
 
+\subsection*{Case S3: Benchmarking scalability for varying problem size}
+This case considers we compare the time taken by the algorithms to solve the problem in static and time-varying environments with formation constraints. For the two cases we vary the mission time $T_f$ and the discretization time $\Delta t$ to create problems of varying size and complexity. Fig. and  show the time taken by the algorithms to solve the problem for static and time-varying cases respectively for different problem sizes. Both the algorithms converge to similar solution trajectories that require energy within 1\% of each other. However, EcoNavSCA scales well for larger problem sizes and is able to solve the problem much faster than the IPM based direct optimization methods \cite{albarakati2021multiobjective}. 
 
 \subsection*{Case R1: Ablation study on real ocean environment}
 Fig. \ref{figmp:f-real} shows the generated trajectories for all the algorithms randomly sampled from one of the monte carlo runs. Notice that the trajectories generated using EcoNavSCA follow the currents while avoiding the restricted zones. The metrics over 10 monte carlo runs for the 30 waypoint trajectories are listed in tab. \ref{tab:env-metrics} for ensemble noise parameter $\sigma = 0.1$ and excess delay $d = 0.4$. Observe that AStar and our proposed algorithm EcoNavSCA generate collision free trajectories for all the environments. Moreover, trajectories generated by EcoNavSCA require lower energy and negligible number of corrections compared to other algorithms for all configurations. Sampling based methods EESTO and STOMP get stuck in different local minima for each instance of monte carlo run and hence show huge variance in the energy metric. The high variance is also evident from fig. \ref{figmp:env-all-delay} where trajectories generated for all the 10 monte carlo runs are plotted.
