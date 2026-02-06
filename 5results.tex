@@ -1,0 +1,260 @@
+\section{RESULTS}\label{sec:res}
+We perform simulations on an Intel(R) Xeon(R) E3-1226 CPU running Ubuntu 20.04 LTS with 32GB RAM. The ensembles forecasts are generated using various models described in Case S1, S2 and R1\footnote{Due to unavailability of publicly available ensemble forecast dataset}. Note that only ensemble samples are known to algorithm. It has no information of the underlying model used to generate the ensembles.  
+
+\noindent\textbf{Initialization strategy}
+The proposed algorithm EcoNavSCA needs a feasible initial trajectory. Finding a feasible trajectory that satisfies both the max velocity and obstacle avoidance constraints is challenging as that requires us to solve a feasibility problem. For regular multi-agent navigation experiments in Case S1 and R1 we revert to finding an initial trajectory for EcoNavSCA using the energy-informed-AStar. The energy-informed-AStar is simple AStar search with energy as travel cost \cite{kularatne2016time} and guarantees obstacle avoidance constraint feasibility. The performance of AStar depends on the grid resolution of the environment and may not guarantee max velocity constraint feasibility. Despite this shortcoming, we will see in our experiments that it works as a good initial guess for EcoNavSCA. For the experiments in Case S2 with formation navigation in a time-varying environment we use a straight line path from start to goal location such that the group formation is intact throughout the initial trajectory.
+
+
+\noindent\textbf{Convex subproblems solution} 
+The subproblems for EcoNavSCA are Quadratic Constrained Quadratic Programs (QCQP), we solve them using MATLAB fmincon function \cite{Linearor92:online}.
+\iffalse
+\paragraph{Comparison with classical stochastic SCA}
+
+Continuing the problem discussed in Sec. \ref{sec:pf}, we apply CoSTA and CSSCA \cite{liu2019stochastic} to solve the energy-efficient trajectory planning problem \eqref{eqmp}-\eqref{eqmp:vr_max_s} in a simulated 2D ocean environment. The ocean currents at a point $\q = [q_x ~ q_y]^\T$ are simulated using the following equations
+
+\begin{align}
+	\vartheta(\q) = \omega \begin{bmatrix}
+		1-2q_x^2 \\ 
+		-2q_x q_y
+	\end{bmatrix} \exp\{-(q_x^2+q_y^2)\}.
+\end{align}
+We generate current predictions by adding unbaised noise as follows: 
+\begin{align}\label{eqmp:nm_0}
+	&\vartheta(\q,\xib) = \vartheta(\q)(\mathbf{I} + diag(\mathbf{e}(\xib)) ),
+\end{align}
+where $\mathbf{e(\xib)} \sim \mathcal{N} (\mathbf{0}, \sigma^2 \mathbf{I})$. As stated earlier, neither the true ocean currents nor the noise model is known to the vehicle, which can only query the predictor for noisy realizations $\vartheta(\q,\xib)$ of the currents. 
+
+We carry out Monte Carlo simulations for multiple environments consisting of two agents and an obstacle. Each environment has a different starting, goal, and obstacle locations. Of these, the third environment, shown in Fig. \ref{figmp:f1c} is particularly challenging, as the ocean currents tend to push one of the agents into the obstacle, requiring more precise navigation. We also vary the values of number of way points $N$, mission time $T$, and the noise parameter $\sigma$, so as to compare the performance of the proposed CoSTA algorithm with that of CSSCA across diverse settings. 
+
+The parameters of CSSCA ($\mu$, $\rho$,  and $\gamma$ \cite{liu2019stochastic}) and CoSTA ($\mu$, $\kb$, $c$, and $w$) were tuned for best possible performance after running the algorithms for initial 100 iterations. The results are averaged over 10 Monte Carlo runs for the following values of problem parameters: $\omega = 0.8$, $r^0 = 0.7$m, $r = 0.1$m, and $v_i^{\max} = 1$m/s for $i\in \{1,2\}$. 
+
+Fig. \ref{figmp:f1} shows the optimized trajectory of the agents along with energy and constraint violations for various environments and configurations. For each of the three environments depicted, both algorithms ultimately generate similar trajectories. However, CoSTA always converges faster, achieving the optimal energy and almost zero constraint violation in at most 30 iterations for environments 1 and 2. The convergence of both algorithms is slower on environment 3 as it is a more challenging one. For this environment CoSTA generates feasible trajectories for both the agents whereas CSSCA has non-zero constraint violation. These may be attributed to incorporation of momentum based updates and adaptive step sizes in \eqref{etabeta} of CoSTA unlike that in CSSCA, which allows our algorithm achieve a better progress towards an optimum.
+\fi
+
+\begin{table}[]
+	\centering
+	\caption{Comparison for Case S2}
+	\label{tab:case-s2}
+	\begin{tabular}{lllll}
+	\hline
+	\vspace{0.1cm}Algorithm & \textbf{Energy (J)} & \textbf{\#Cor} & \textbf{\%Col} & \textbf{Runtime (s)} \\ \hline
+	\\IPM \cite{albarakati2021multiobjective} & 161.92 & 0 & 0 & - \\
+	EcoNavSCA & \colg{106.6} & 0 & 0 & - \\ \hline
+	\end{tabular}
+\end{table}
+
+\begin{figure*}[]
+	\centering
+	\begin{subfigure}[b]{0.28\textwidth}
+		\centering
+		\includegraphics[width=\textwidth, trim={0cm 0 3.1cm 0},clip]{plots-new/tv/t5.eps}
+		\caption{$\tau=5$}
+	\end{subfigure}
+	%\hspace{0.5cm}
+	\begin{subfigure}[b]{0.28\textwidth}
+		\centering
+		\includegraphics[width=\textwidth, trim={0cm 0 3.1cm 0},clip]{plots-new/tv/t10.eps}
+		\caption{$\tau=10$}
+	\end{subfigure}
+	%\hspace{0.5cm}
+	\begin{subfigure}[b]{0.355\textwidth}
+		\centering
+		\includegraphics[width=\textwidth, trim={0cm 0 0cm 0},clip]{plots-new/tv/t20.eps}
+		\caption{$\tau=20$}
+	\end{subfigure}
+	
+	
+	\caption{Trajectory plots for Case S2 with 4 agents moving in box formation in a time-varying environment for various time instances in the trajectory.}
+	\label{figmp:f-tv}
+\end{figure*}
+
+\subsection*{Case S1: Narrow passage navigation in Lamb vortices}
+Continuing the problem discussed in Sec. \ref{sec:pf}, we apply sampling based methods STOMP, EESTO, along with EcoNavSCA to solve the energy-efficient trajectory planning problem \eqref{eqmp}-\eqref{eqmp:vr_max_s} in a simulated 2D ocean environment. 
+
+For Case 2 all algorithms are run for 10 monte-carlo runs. Trajectories for all the algorithms uniformly sampled from one of the monte carlo run is shown in Fig. \ref{figmp:lamb-a}. Observe, in fig. \ref{figmp:lamb-a}, for one of the agents EcoNavSCA trajectory takes a long path along the flow to conserve energy whereas STOMP and EESTO get stuck in local minimum taking a shorter but flow opposing energy hungry trajectory. 
+
+Fig. \label{figmp:lamb-b} reports the average energy consumed, number of corrections required over test ensembles and percentage of trajectories with collision. EcoNavSCA produces collision free trajectories which require the least average energy among the competing algorithms and almost negligible number of corrections.  
+
+\subsection*{Case S2: Time-varying ocean environment}
+For the S2 experiment we test our algorithm's performance on multi-agent formation navigation in a time-varying environment. Note that for this case STOMP and EESTO are not applicable as they are unable to handle formation navigation. Also these algorithms would require frequent replanning for a time-varying environment. For this case we benchmark our algorithm against the solution of a direct interior point method which is the solution of Minimum Energy Problem (MEP) \cite{albarakati2021multiobjective} with formation constraints. The comparison metrics for the two algorithms are shown in tab.  Fig. shows the evolution of trajectory for EcoNavSCA in the time-varying environment. Although both algorithms generate feasible trajectories for the agents in formation, note that IPM based direct optimization methods \cite{albarakati2021multiobjective} gets stuck in a poor local minimum while our method EcoNavSCA is able to achieve a  lower energy path for the problem.  
+
+\subsection*{Case S3: Benchmarking scalability for varying problem size}
+This case considers we compare the time taken by the algorithms to solve the problem in static and time-varying environments with formation constraints. For the two cases we vary the mission time $T_f$ and the discretization time $\Delta t$ to create problems of varying size and complexity. Fig. and  show the time taken by the algorithms to solve the problem for static and time-varying cases respectively for different problem sizes. Both the algorithms converge to similar solution trajectories that require energy within 1\% of each other. However, EcoNavSCA scales well for larger problem sizes and is able to solve the problem much faster than the IPM based direct optimization methods \cite{albarakati2021multiobjective}. 
+
+\subsection*{Case R1: Ablation study on real ocean environment}
+Fig. \ref{figmp:f-real} shows the generated trajectories for all the algorithms randomly sampled from one of the monte carlo runs. Notice that the trajectories generated using EcoNavSCA follow the currents while avoiding the restricted zones. The metrics over 10 monte carlo runs for the 30 waypoint trajectories are listed in tab. \ref{tab:env-metrics} for ensemble noise parameter $\sigma = 0.1$ and excess delay $d = 0.4$. Observe that AStar and our proposed algorithm EcoNavSCA generate collision free trajectories for all the environments. Moreover, trajectories generated by EcoNavSCA require lower energy and negligible number of corrections compared to other algorithms for all configurations. Sampling based methods EESTO and STOMP get stuck in different local minima for each instance of monte carlo run and hence show huge variance in the energy metric. The high variance is also evident from fig. \ref{figmp:env-all-delay} where trajectories generated for all the 10 monte carlo runs are plotted.
+
+\begin{table}[!htp]\centering
+	\caption{$\sigma = 0.1$, delay = 0.4}\label{tab:real-env}
+	\scriptsize
+	\begin{tabular}{lccccccc}\toprule
+	&\multicolumn{3}{c}{\textbf{E1}} &\multicolumn{3}{c}{\textbf{E3}} \\\cmidrule{2-7}
+	&\textbf{Energy(KJ)} &\textbf{\#Cor} &\textbf{\%Col} &\textbf{Energy(KJ)} &\textbf{\#Cor} &\textbf{\%Col} \\\midrule
+	\textbf{AStar} &434 $\pm$ 1 &0.5 &0 &526 $\pm$ 1 &0.63 &0 \\
+	\textbf{EcoNavSCA} &\colg{265 $\pm$ 4} &\colg{0} &\colg{0} &\colg{380 $\pm$ 8} &\colg{0} &\colg{0} \\
+	\textbf{STOMP} &513 $\pm$ 197 &0.52 &45 &605 $\pm$ 223 &0.91 &5 \\
+	\textbf{EESTO} &403 $\pm$ 150 &0.16 &45 &541 $\pm$ 142 &0.25 &10 \\
+	\bottomrule
+	\end{tabular}\label{tab:env-metrics}
+\end{table}
+	
+\paragraph{Variation wrt. ensemble noise parameter $\sigma$}
+ Tab. \ref{tab:env-sigma} shows the variation of average energy and number of corrections required wrt. ensemble noise $\sigma$ for various algorithms for configuration C4 with delay $d=0.4$. The energy and number of corrections increase for all the algorithms as the ensemble noise $\sigma$ increases.  Again, notice that, the trajectories generated using the proposed algorithm EcoNavSCA require least energy and number of corrections over all $\sigma$ values.  
+
+\begin{table}[!htp]\centering
+	\caption{Environment 4, delay = 0.4}\label{tab:real-sigma}
+	\scriptsize
+	\begin{tabular}{lrccc|cccc}\toprule
+	\multirow{2}{*}{Algorithm}&&\multicolumn{3}{c}{\textbf{Energy(KJ)}} &\multicolumn{3}{c}{\textbf{\#Cor}}  \\\cmidrule{2-8}
+	&$\sigma$&$0.1$ &$0.2$ &$0.3$ &$0.1$ &$0.2$ &$0.3$\\\midrule
+	\textbf{AStar}& &558 $\pm$ 2 &563 $\pm$ 3 &566 $\pm$ 4 &1 &1.1 &1.2\\
+	\textbf{EcoNavSCA}& &\colg{398 $\pm$ 10} &\colg{404 $\pm$ 14} &\colg{442 $\pm$ 15} &\colg{0} &\colg{0.1} &\colg{0.2}\\
+	\textbf{STOMP}& &570 $\pm$ 35 &589 $\pm$ 39 &588 $\pm$ 38 &0.4 &0.6 &0.6 \\
+	\textbf{EESTO}& &524 $\pm$ 51 &546 $\pm$ 59 &542 $\pm$ 48 &0.1 &0.3 &\colg{0.2} \\
+	\bottomrule
+	\end{tabular}\label{tab:env-sigma}
+\end{table}
+
+\paragraph{Variation wrt. allowable mission delay factor $d$}
+Tab. \ref{tab:real-delay} depicts variation of metrics for various algorithms over various allowable mission delay. The energy required and number of corrections required is significantly lower for AStar and EcoNavSCA trajectories with greater allowable delays. This is understandable as allowing for greater time allows the agents to take energy efficient paths. These metrics decrease for STOMP and EESTO for $d=0.2$ to $d=0.4$ but again increases for $d=0.6$. As the allowable delay increase STOMP and EESTO generate trajectories with longer paths. Also, notice from fig. \ref{figmp:env-all-delay} where we plot the trajectories from all monte carlo runs. The variance in trajectories generated by STOMP and EESTO goes up as the allowable delay increases from $d=0.4$ to $d=0.6$.
+
+\begin{figure}[]
+	\hspace{-0.9cm}
+	\centering
+	\begin{subfigure}[b]{0.22\textwidth}
+		\centering
+		\includegraphics[width=0.99\textwidth, trim={0 0 1.8cm 0},clip]{plots-new/N=30/real/c1/mapAll-d=0.4noise=0.1.eps}
+		\caption{delay = 0.4}
+	\end{subfigure}
+	\begin{subfigure}[b]{0.221\textwidth}
+		\centering
+		\includegraphics[width=1.143\textwidth]{plots-new/N=30/real/c1/mapAll-d=0.6noise=0.1.eps}
+		\caption{delay = 0.6}
+	\end{subfigure}
+	\caption{Trajectory plot for all monte carlo runs for two configurations C1, $N=30$, $\sigma=0.1$ and delay$=0.4, 0.6$ respectively . Notice the high variance in the trajectories for EESTO and STOMP which is also reflected in the metrics in Tab. \ref{tab:env-metrics}}
+	\label{figmp:env-all-delay}
+\end{figure}
+
+
+\begin{table*}\centering
+	\caption{Environment 2, $\sigma = 0.3$}\label{tab: }
+	\scriptsize
+	\begin{tabular}{lccc|ccc|cccc}\toprule
+	&\multicolumn{3}{c}{\textbf{20\% Delay}} &\multicolumn{3}{c}{\textbf{40\% Delay}} &\multicolumn{3}{c}{\textbf{60\% Delay}} \\\cmidrule{2-10}
+	&\textbf{Energy(KJ)} &\textbf{\#Cor} &\textbf{\%Col} &\textbf{Energy(KJ)} &\textbf{\#Cor} &\textbf{\%Col} &\textbf{Energy(KJ)} &\textbf{\#Cor} &\textbf{\%Col} \\\midrule
+	\textbf{AStar} &945 $\pm$ 5 &6.3 &0 &546 $\pm$ 3 &0.8 &0 &353 $\pm$ 3 &0 &0 \\
+	\textbf{EcoNavSCA} &\colg{787 $\pm$ 37} &2.8 &\colg{0} &\colg{430 $\pm$ 14} &\colg{0} &\colg{0} &\colg{267 $\pm$ 12} &\colg{0} &\colg{0} \\
+	\textbf{STOMP} &885 $\pm$ 212 &3.1 &15 &576 $\pm$ 167 &0.8 &5 &817 $\pm$ 257 &1.4 &35 \\
+	\textbf{EESTO} &825 $\pm$ 167 &\colg{2.3} &25 &503 $\pm$ 89 &0.3 &0 &633 $\pm$ 205 &0.8 &20 \\
+	\bottomrule
+	\end{tabular}\label{tab:real-delay}
+\end{table*}
+
+\iffalse
+\begin{figure}[]
+	\hspace{-0.9cm}
+	\centering
+	\begin{subfigure}[b]{0.22\textwidth}
+		\centering
+		\includegraphics[width=0.99\textwidth, trim={0 0 1.8cm 0},clip]{plots-new/N=30/real/c1/mapAll-d=0.4noise=0.1.eps}
+		\caption{C1}
+	\end{subfigure}
+	\begin{subfigure}[b]{0.221\textwidth}
+		\centering
+		\includegraphics[width=1.143\textwidth]{plots-new/N=30/real/c3/mapAll-d=0.4noise=0.1.eps}
+		\caption{C3}
+	\end{subfigure}
+	\caption{Trajectory plot for all monte carlo runs for two configurations C1 and C3, $N=30$, delay$=0.4$, and $\sigma=0.1$. Notice the high variance in the trajectories for EESTO and STOMP which is also reflected in the metrics in Tab. \ref{tab:env-metrics}}
+	\label{figmp:env-all}
+\end{figure}
+\fi
+
+\iffalse
+\begin{figure}[]
+	\centering
+	\begin{subfigure}[b]{0.21\textwidth}
+		\centering
+		\includegraphics[width=\textwidth, trim={0cm 0 1.8cm 0},clip]{plots-new/N=30/real/c1/map-d=0.4noise=0.1.eps}
+		\caption{Environment 1}
+	\end{subfigure}
+	\begin{subfigure}[b]{0.245\textwidth}
+		\centering
+		\includegraphics[width=\textwidth, trim={0cm 0 0cm 0},clip]{plots-new/N=30/real/c3/map-d=0.4noise=0.1.eps}
+		\caption{Environment 3}
+	\end{subfigure}
+	
+	\vspace{-0.2cm}
+	\hspace{-0.3cm}
+	\begin{subfigure}[b]{0.23\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{plots-new/N=30/real/c1/metrics-d=0.4noise=0.1.eps}
+		\caption{Environment 1}
+	\end{subfigure}
+	\begin{subfigure}[b]{0.23\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{plots-new/N=30/real/c3/metrics-d=0.4noise=0.1.eps}
+		\caption{Environment 3}
+	\end{subfigure} 
+
+	\caption{Trajectory plots for $N=30$, delay$=0.4$, and $\sigma=0.1$, and obstacle and agent configurations 1 and 3 in the Southern California Bight region.}
+	\label{figmp:f-real-new}
+\end{figure}
+\fi
+
+\begin{figure*}[]
+	\centering
+	\begin{subfigure}[b]{0.28\textwidth}
+		\centering
+		\includegraphics[width=\textwidth, trim={0cm 0 1.8cm 0},clip]{plots-new/N=30/real/c1/map-d=0.4noise=0.1.eps}
+		% \caption{Environment 1}
+	\end{subfigure}
+	\hspace{0.5cm}
+	\begin{subfigure}[b]{0.28\textwidth}
+		\centering
+		\includegraphics[width=\textwidth, trim={0cm 0 1.8cm 0},clip]{plots-new/N=30/real/c3/map-d=0.4noise=0.1.eps}
+		% \caption{Environment 2}
+	\end{subfigure}
+	\hspace{0.5cm}
+	\begin{subfigure}[b]{0.325\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{plots-new/N=30/real/c4/map-d=0.4noise=0.1.eps}
+		% \caption{Environment 2}
+	\end{subfigure}
+	
+	\iffalse
+	\vspace{-0.2cm}
+	
+	\begin{subfigure}[b]{0.32\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{plots-new/N=30/real/c1/metrics-d=0.4noise=0.1.eps}
+		\caption{Environment 1}
+	\end{subfigure}
+	\begin{subfigure}[b]{0.32\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{plots-new/N=30/real/c3/metrics-d=0.4noise=0.1.eps}
+		\caption{Environment 3}
+	\end{subfigure}
+	\begin{subfigure}[b]{0.32\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{plots-new/N=30/real/c4/metrics-d=0.4noise=0.1.eps}
+		\caption{Environment 4}
+	\end{subfigure}
+	\fi
+	
+	\caption{Trajectory plots for Case R1 with $N=30$, delay$=0.4$, and $\sigma=0.1$, and obstacle and agent configurations 1, 3, and 4 in the Southern California Bight region.}
+	\label{figmp:f-real}
+\end{figure*}
+
+\iffalse
+\begin{figure}[]
+	\centering
+	\begin{subfigure}[b]{0.34\textwidth}
+		\centering
+		\includegraphics[width=1.143\textwidth]{plots-new/N=30/real/cReq-d=0.4-noiseAll.eps}
+		% \caption{Environment 2}
+	\end{subfigure}
+
+	\caption{Trajectory, energy, and mean constraint violation plots for $N=60$, $T=15$, and $\sigma=0.2$, and environmental configurations 1, 2, and 3.}
+	\label{figmp:fcomp}
+\end{figure}
+\fi
