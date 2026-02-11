@@ -77,7 +77,7 @@ We present a robust framework for energy-efficient trajectory planning for USVs 
 In the current framework we collapse the large number of velocity limits constraints into a conservative risk-averse constraint. An interesting direction would be to explore the algorithmic advances to handle large number of constraints as is without a conservative compression. On the algorithmic front the problem is solved at a central node. A distributed extension of the work using an accelerated distributed SCA framework would reduce the computational requirement on the central node for planning.
 
 
-\addtolength{\textheight}{-12cm}   % This command serves to balance the column lengths
+% \addtolength{\textheight}{-12cm}   % This command serves to balance the column lengths
                                   % on the last page of the document manually. It shortens
                                   % the textheight of the last page by a suitable amount.
                                   % This command does not take effect until the next page
@@ -87,5 +87,10 @@ In the current framework we collapse the large number of velocity limits constra
 \footnotesize
 \bibliographystyle{IEEEtran} 
 \bibliography{IEEEabrv,cit}
+
+\clearpage
+\onecolumn
+\input{6appendix}
+
 
 \end{document}

@@ -6,9 +6,9 @@ The oceans cover around 70\% of the earth's surface and holds immense strategic 
 
 USV trajectory planning algorithms in ocean environments rely on ocean current forecasts from meteorological and oceanographic agencies \cite{OceanPre5:online, HomeMerc95:online,HomeCMEM4:online,NOAATide1:online}. These agencies employ ensemble forecasting, a technique that captures the measurement uncertainty inherent to the prediction process, by providing a range of possible ocean current forecasts \cite{Abetterw28:online, gneiting2005weather}. It has been observed that summary statistics, such as the average currents, cannot generally be used for path planning, as these may yield sub-optimal and potentially unsafe trajectories \cite{yoo2021path}. Probabilistic forecast models also loose rich nuances of the underlying ocean current fields captured by the ensemble forecasts. The growing use of AUVs across various sectors underscores the importance of developing advanced trajectory planning tools that can incorporate advanced forecasting models. Motivated by this, the work considers the problem of designing a fixed time energy-optimal trajectory for unmanned surface vehicle(s) (USVs) in an ocean environment using ensemble forecasts. 
 
-
-
 % Such forecasts are usually made available by various meteorological or oceanographic agencies, such as \cite{OceanPre5:online, HomeMerc95:online,HomeCMEM4:online,NOAATide1:online} and may be considered as noisy predictions of the actual ocean currents.
+
+\colb{Add motivation for distributed approach including need for data privacy, scalability and imperfect communication.}
 
 \begin{figure}
 	\centering
@@ -35,6 +35,8 @@ Authors in \cite{albarakati2021multiobjective} pose a risk averse trajectory pla
 Our work builds on and extends the simplified stochastic convex formulation for a single agent and simplified ocean current model considered in \cite{sanyal2025stochastic}. The problem is extended to mult-agent setting and generalized ensemble forecast model in \cite{idrees2025constrained} and \cite{idrees2024non}. The authors propose a general constrained stochastic non-convex optimization problem solver using acclerated momentum based successive convex approximation algorithm CoSTA \cite{idrees2024constrained}. The algorithm is shown to converge at a near-optimal rate to a stationary point of the problem. Although we apply the CoSTA algorithm to solve the problem, we extend the formulation to include formation constraints. We also outline the surrogate functions for the intermediate convex subproblems. Furthermore, we benchmark the approach with state of the art methods on time-varying and real ocean current data. We show that, the proposed approach is able to find trajectories with minimum energy consumption and require a fraction of time as compared to state of the art optimization based methods.
 
 % Also, instead of using the conventional interior point method from the IPOPT solver for optimization we use the novel specialized CoSTA \col{cite CoSTA} algorithm proposed in our earlier work. The algorithm is specifically designed for solving stochastic non-convex optimization problems and guarantees accelerated convergence to the stationary point. 
+
+\colb{Add related work on distributed motion planning in stochastic environments}
 
 \subsection{Contributions}
 

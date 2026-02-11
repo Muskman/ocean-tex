@@ -1,4 +1,4 @@
-\section{PROPOSED METHODOLOGY}
+\section{PROPOSED METHODOLOGY}\label{sec:alg}
 
 \begin{figure*}
 	\centering
@@ -10,6 +10,8 @@
 We now describe the proposed methodology motivated by recent advances made for efficiently solving stochastic non-convex problems based on accelerated stochastic successive convex approximation (SSCA) algorithm CoSTA \cite{idrees2024non}. As compared to classical SCA and SSCA methods the accelerated SSCA offers superior iteration complexity leading to faster convergence. 
 
 % Note that another similar class of methods in Sequential Convex Programming (SCP) are also used to solve non-convex problems by iteratively approximating the problem. These methods are not known to handle stochasticity or randomness in the problem well. 
+
+\subsection*{\textbf{Centralized Approach}} 
 
 The solution approach starts with an initialization procedure to find a feasible trajectory $\ubx^1 = \ubx^0$ that satisfies $\{g_i(\ubx^1) \leq 0\}_{i=1}^I$ and $\{h_j(\ubx^1) = 0\}_{j=1}^J$. Finding a feasible initial trajectory itself is a hard problem and requires us to solve a non-convex problem. In sec. \ref{sec:res} we outline the approach to generate a feasible trajectory for different cases. % i.e. sometimes we generate trajectories that do not satisfy the velocity constraints or obstacle avoidance in $\{g_i(\ubx^1) \leq 0\}_{i=1}^I$.
 
@@ -42,8 +44,8 @@ Finally, for $\eta^k < 1$ we take a convex combination of $\hat{\ubx}^k$ obtaine
 \end{align} 
 
 \begin{algorithm}[t]
-	\caption{ \textbf{E}nergy-\textbf{co}nscious \textbf{Nav}igation using Constrained \textbf{S}uccessive \textbf{C}onvex \textbf{A}pproximation (EcoNavSCA) Algorithm } 
-	\label{algo1}
+	\caption{ \textbf{E}nergy-\textbf{co}nscious \textbf{Nav}igation using Constrained \textbf{S}uccessive \textbf{C}onvex \textbf{A}pproximation ($\CALGORITHM$) Algorithm } 
+	\label{algo:sca}
 	\begin{algorithmic}[1]
 		\State \textbf{Input:} Ocean Ensemble Forecast, Starting and Goal locations, Mission time $T$, Maximum velocity of agents, obstacle information, Formation parameters $F,b$ 
 		\State \textbf{Find:} Initial feasible trajectory $\ubx^0 = \ubx^1$ 
@@ -64,77 +66,96 @@ The choice of the step-size and momentum rules are similar to those in \cite{cut
 \begin{align}
 	\eta^k &\coloneqq \frac{\kb}{(w +\sum_{i=1}^k (G^i)^2)^{1/3}}, & \beta^{k+1} &= c(\eta^k)^2 \label{etabeta}
 \end{align}
-with $\eta^0 = \frac{\bar{k}}{w^{1/3}}$. Such a choice is adapts to the gradient norm and is known to reduce the bias as well as the variance of the resulting gradient estimate \cite{tran2019hybrid}. The overall algorithm is summarized in Algorithm \ref{algo1}.
+with $\eta^0 = \frac{\bar{k}}{w^{1/3}}$. Such a choice is adapts to the gradient norm and is known to reduce the bias as well as the variance of the resulting gradient estimate \cite{tran2019hybrid}. The overall algorithm is summarized in Algorithm \ref{algo:sca}.
 
 In the following subsections, we outline the choice of surrogate functions for the objective function and various constraints.
 
-\subsection{Choice of surrogate functions}
-\paragraph{Objective Function}
-To create the surrogate function of the minimun energy objective we first express the function compactly as follows: 
-\begin{equation}\label{eq:compactObj}
-	\begin{aligned}
-		\sum_{n=1}^N  \sum_{\tau=0}^{T-1} &\norm{\x_n(\tau+1) - \x_n(\tau) - \vartheta(\x_n(\tau),\xib,\tau) \Delta t}^2_2 \\ 
-		= &\sum_{n=1}^N  \sum_{\tau=0}^{T-1} \norm{A_n(\tau)\ubx - B_n(\tau){\boldsymbol{\vartheta}}(\ubx,\xib)\Delta t}^2_2 \\
-		=& \norm{A\ubx - B\boldsymbol{\vartheta}(\ubx,\xib)\Delta t}^2_2
-	\end{aligned} 	
-\end{equation}
+\subsection*{\textbf{Asynchronous Decentralized Approach}} \label{sec:alg:dec}
+Now we outline the proposed asynchronous decentralized approach Energy-Conscious Navigation using Constrained Successive Convex Approximation ($\DALGORITHM$) Algorithm for solving the distributed problem of the form \eqref{pcmn}. In contrast to the centralized approach where we solve the joint-approximate problem for all agents at each iteration, the decentralized approach is motivated by asynchronous coordinate descent \cite{liu2015asynchronous}. For the problem at hand each coordinate corresponds to the trajectory of a single agent $\x_n$ as defined in \eqref{pcmn}. 
 
-where $\boldsymbol{\vartheta}(\ubx,\xib)$ is the vector that stacks the velocity at all the points in the joint trajectory vector $\ubx$ and $B_n(\tau)$ is the matrix that selects the corresponding elements $\vartheta(\x_n(\tau),\xib,\tau)$ from it. Similarly $A_n(\tau)$ creates a finite difference between consecutive poses in the trajectory of the $n^\text{th}$ agent. We can further write the whole objective function compactly as $\norm{A\ubx - B\boldsymbol{\vartheta}(\ubx,\xib)\Delta t}^2$ where $A$ and $B$ stack the matrices $A_n(\tau)$ and $B_n(\tau)$ respectively over all time instants $\tau\in\{1,2,\cdots,T-1\}$ and for all agents.
+For the distributed scenario, each agent can solve its own local optimization problem using $\CALGORITHM$ and share its trajectory with other agents. This helps the agents to keep their forecast information private and only share their trajectory for collaboration with other agents whenever communication channel is available. Each agent is running two asynchronous threads in parallel, namely optimization thread and communication thread. We now outline the algorithm from the perspective of a single agent $n$.
 
-Now, to create the surrogate we can linearize the non-convex ocean current field at the current estimate of the trajectory $\ubx^k$
+\subsection{Communication Thread}
+Each agent $n$ maintains a local buffer $\ubx = [\x_1^\top \dots \x_N^\top]^\top$ to store the trajectory estimates of all the agents. The buffer is updated by the other agents whenever they share their trajectory with the agent $n$. The trajectory estimate for $m^{th}$ agent i.e. $\x_m$ stored in the $m^{th}$ position of the buffer may be outdated due to delays in communication. In contrast $\x_n$ will always be up to date for the agent $n$. We assume that the communication channel is reliable and the communication delay is bounded. The communication thread is responsible for receiving the trajectory estimates $\x_m$ from other agents $m \neq n$ and updating the corresponding entries in the buffer. Furthermore, the thread also periodically sends its own trajectory estimate $\x_n$ to the other agents.
 
-\begin{equation}\label{eq:approxV}
-	\begin{aligned}
-		\boldsymbol{\vartheta}(\ubx,\xib) &\approx \hat{\boldsymbol{\vartheta}}(\ubx,\ubx^k,\xib) \\
-		&= \boldsymbol{\vartheta}(\ubx^k,\xib) + \ip{\nabla \boldsymbol{\vartheta}(\ubx^k,\xib), \ubx - \ubx^k}
-	\end{aligned}
-\end{equation}
+\begin{algorithm}[t]
+	\caption{ \textbf{E}nergy-\textbf{co}nscious \textbf{Nav}igation using \textbf{D}istributed Constrained \textbf{S}uccessive \textbf{C}onvex \textbf{A}pproximation ($\DALGORITHM$) Algorithm {Communication Thread} for Agent $n$} 
+	\label{algo:dsca:comm}
+	\begin{algorithmic}[1]
+		\State \textbf{Input:} Number of agents $N$, mission time $T$, time resolution $\Delta t$
+		\State \textbf{Set:} All entries of Local memory buffer  $\bar{\x}$ to zero vector, except for the $n^{th}$ entry which is set to $\bar{\x}_n = \x^0_n$
+		\While{Optimization Thread is running}
+		\If{Communication available with agent $m$}
+		\State Receive trajectory estimate $\x_m$ from agent $m$
+		\State Update local buffer entry $\bar{\x}_m = \x_m$
+		\State Transmit trajectory estimate $\x_n$ to agent $m$
+		\EndIf
+		\EndWhile
+	\end{algorithmic}
+\end{algorithm}
 
-Finally we substitute \eqref{eq:approxV} in \eqref{eq:compactObj} and subsequently add $\dfrac{\mu}{2} \norm{\ubx - \ubx^k}^2$ to obtain a strong convex approximation of the sampled objective function.
+\subsection{Optimization Thread}
+The optimization thread is responsible for solving the local optimization problem for the agent $n$ using the trajectory estimates in the buffer. Note that the buffer may not have up to date trajectory estimates for agents $m \neq n$ due to communication delays. The thread also maintains and tracks the local step sizes $\eta_n, \beta_n$ and gradient estimate $\z_n$ of the stochastic local cost function $f_n(\x_n,\xib)$.
 
-\paragraph{Tigthened control limit constraint}
-Similar to the objective funtion we can write the LHS of the control limit constraint compactly as
-
-\begin{equation}\label{eq:compactC}
-	\begin{aligned}
-		\norm{\x_n(\tau+1) - \x_n(\tau) - \E{\vartheta(\x_n(\tau),\xib,\tau)}\Delta t} \\ = \norm{A_n(\tau)\ubx - B_n(\tau)\bar{\boldsymbol{\vartheta}}(\ubx)\Delta t}
-	\end{aligned}
-\end{equation}
-where $\bar{\boldsymbol{\vartheta}} = \E{\boldsymbol{\vartheta}}$, now since both LHS and RHS of the inequality are positive we square both sides and find the convex surrogate of the LHS by approximation $\bar{\boldsymbol{\vartheta}}$ as in \eqref{eq:approxV} and substituting in square of \eqref{eq:compactC}
-
-\paragraph{Collision avoidance constraint \eqref{eqmp:nc_obs1}}
-
-Firstly, we express the obstacle aviodance constraint in \eqref{eqmp:nc_obs1} for $n^\text{th}$ agent at $t^\text{th}$ time instant in a compact form as:
-\begin{equation}\label{eq:compactC1}
-	\begin{aligned}
-		\norm{\x_n(\tau) - \x^o} &\geq r^o + r_n \\
-		- \norm{B_n(\tau)\ubx - \x^o}^2 &\leq -(r^o + r_n)^2
- 	\end{aligned}
-\end{equation}
-Now we linearize the non-convex part of LHS aroun $\ubx^k$ and subtract RHS from both sides to obtain the convex and smooth surrogate of the constraint:
-\begin{equation}
-	\begin{aligned}
-		2 (\x^o -{B_n(\tau)}{\ubx^k})^\top B_n(\tau) \ubx + \qquad \qquad \qquad\qquad \\ \norm{B_n(\tau)\ubx^k}^2 - \norm{\x^o}^2 + (r^o + r_n)^2 \leq 0
-	\end{aligned}
-\end{equation}
-We apply a similar technique over the inter agent collision avoidance constraint \eqref{eqmp:nc_obs2}
-\begin{equation}\label{eq:compactC2}
-	\begin{aligned}
-		\norm{\x_i(\tau) - \x_j(\tau)} &\geq r_i + r_j \\
-		- \norm{(B_i(\tau)-B_j(\tau))\ubx}^2 &\leq -(r_i + r_j)^2\\
-		- \norm{C_{ij}(\tau)\ubx}^2 &\leq -(r_i + r_j)^2
- 	\end{aligned}
-\end{equation}
-where $C_{ij}(\tau) = B_i(\tau)-B_j(\tau)$
-The surrogate after linearizing the non-convex part in \eqref{eq:compactC2} is
-\begin{equation}
-	\begin{aligned}
-		-2{\ubx^k}^\top C_{ij}(\tau)^\top C_{ij}(\tau) \ubx + \norm{C_{ij}(\tau) \ubx^k}^2 + (r_i + r_j)^2 \leq 0
-	\end{aligned}
-\end{equation}
+\begin{algorithm}[t]
+	\caption{ \textbf{E}nergy-\textbf{co}nscious \textbf{Nav}igation using \textbf{D}istributed Constrained \textbf{S}uccessive \textbf{C}onvex \textbf{A}pproximation ($\DALGORITHM$) Algorithm {Optimization Thread} for Agent $n$} 
+	\label{algo:dsca:opt}
+	\begin{algorithmic}[1]
+		\State \textbf{Input:} Local Ocean Ensemble Forecast $\xib_n$, Starting and Goal locations, Mission time $T$, Maximum velocity of agent, obstacle information, Formation parameters $F_n,b_n$ 
+		\State \textbf{Find:} Initial feasible trajectory $\x_n^0 = \x_n^1$ 
+		\State \textbf{Set:} Algorithm Parameters $\kb_n,w_n,c_n,\mu_n$ and initialize step $\beta_n^1  := \frac{c_n\kb_n^2}{w_n^{2/3}}$ and initial gradient estimate $\z_n^1 = 0$
+		\For{ $k=1$ \textbf{to} $K$}  
+		\State Sample a forecast ensemble member $\xib_n^k$ 
+		\State Read local buffer $\bar{\ubx} = [\bar{\x}_1^\top \dots \bar{\x}_N^\top]^\top$
+		\State Form surrogates $\tilde{f}(\x_n,\bar{\x}_n,\z_n^k,\xib_n^k)$ and $\tilde{\g}(\x_n,\bar{\x}_n)$ and $\tilde{\g}_{nm}(\x_n,\bar{\x}_m,\bar{\x}_n)$
+		\State Evaluate step sizes $\{\eta_n^k, \beta_n^{k+1}\}$ as per \eqref{etabeta}
+		\State Update local Gradient estimate $\z_n^{k+1}$ as per \eqref{stormtrack}
+		\State Solve \eqref{pcsk:d} to obtain $\hat{\x}_n^k$
+		\State Update local buffer entry $\bar{\x}_n = (1-\eta_n^k)\bar{\x}_n + \eta_n^k \hat{\x}_n^k$
+		\EndFor
+	\end{algorithmic}
+\end{algorithm}
 
 
+The thread proceeds first by reading the trajectory estimates denoted by $\bar{\x}_m ~ \forall ~ m \in [1, \dots, N]$ from the buffer. The thread then samples a local forecast ensemble member $\xib$ and constructs surrogats for the objective function $\tilde{f}_n(\x_n,\bar{\x}_n,\z_n,\xib)$ and the constraints $\tilde{\g}_n(\x_n,\bar{\x}_n)$ and $\tilde{\g}_{nm}(\x_n,\bar{\x}_n,\bar{\x}_m)$. This step is similar to step 6 of $\CALGORITHM$. It then solves the following local convex subproblem:
 
+\begin{align}
+	\hat{\x}_n = \arg\min_{\x_n} ~ &\tilde{f}_n(\x_n,\bar{\x}_n,\z_n,\xib) + \sum_{m\neq n}\tilde{f}_{nm}(\x_n,\bar{\x}_n,\bar{\x}_m) \tag{$\mathcal{P}_D^n$} \\
+	\text{s.t. } ~ &\tilde{\g}_n(\x_n,\bar{\x}_n) \leq 0 \nonumber \\
+	& \h_n(\x_n) = 0 \nonumber
+\end{align}
+
+or
+
+\begin{align}\label{pcsk:d}
+	\hat{\x}_n = \arg\min_{\x_n} ~ &\tilde{f}_n(\x_n,\bar{\x}_n,\z_n,\xib) + \sum_{m\neq n}f_{nm}(\x_n,\bar{\x}_m) \tag{$\mathcal{P}_D^n$} \\
+	\text{s.t. } ~ &\tilde{\g}_n(\x_n,\bar{\x}_n) \leq 0 \nonumber \\
+	& \h_n(\x_n) = 0 \nonumber \\ 
+	&\tilde{\g}_{nm}(\x_n,\bar{\x}_n,\bar{\x}_m) \leq 0 \nonumber \\
+	&\colb{\text{This is more stable?}} \nonumber
+\end{align}
+
+The thread then updates the trajectory estimate $\x_n = (1-\eta_n) \x_n + \eta_n \hat{x}_n$ in the buffer.
+
+\begin{algorithm}[t]
+	\caption{{\small \textsc{Global View of} $\DALGORITHM$ (Block Coordinate $\CALGORITHM$ For Analysis)} }
+	\begin{algorithmic}[1]
+		\renewcommand{\algorithmicrequire}{\textbf{Input:}}
+		\renewcommand{\algorithmicensure}{\textbf{Output:}}
+		\Require
+		\Statex Initial solution $\ubx^0$ and algorithm parameters.
+		\vspace{0.1cm}
+		\For{\text{global iteration} $k=0,1,\hdots$}
+		\State Select robot $n_k$ uniformly at random. 
+		\State Read $\hat{\x}_{n_k} = \x^k_{n_k}$. 
+		\State Read $\hat{\x}_{m_k} = \x^{k - B(m_k)}_{m_k}, \; \forall ~ m_k \neq n_k$. 
+		\State Evaluate robot $n_k$ step sizes $\eta_{n_k}^k$ and $\beta_{n_k}^{k+1}$ and Gradient estimate $\z_{n_k}^k$
+		\State Solve local approximate problem to obtain $\tilde{\x}_{n_k}^k$. 
+		\State Update $\x_{n_k}^{k+1} = (1-\eta_{n_k}^k) \x_{n_k}^{k+1} + \eta_{n_k}^k \tilde{\x}_{n_k}^k$. 
+		\State Carry over all $\x_{m}^{k+1} = \x_{m}^k, \; \forall ~ m \neq n_k$.
+		\EndFor
+	\end{algorithmic}
+\end{algorithm}
 
 \iffalse
 \begin{figure*}[]
