@@ -1,0 +1,93 @@
+\section{Numerical Experiments}
+To benchmark the proposed algorithm we consider both synthetic and realistic environments. We consider three cases two for synthetic setting and one realistic. First synthetic case S1 involves static ocean currents. The second synthetic case S2 involves time-varying ocean currents with formation constraints. Finally, The third real case R3 involves static ocean currents in a realistic ocean environment. For all the cases we discuss the environment setting in the subsections below:
+
+\subsection*{Case S1}
+The Case S1 considers narrow passage navigation in a simulated 2D environment using Lamb vortices \cite{sun2022efficient}. The ocean currents at point $\q = [q_x ~ q_y]^\T$ are simulated using viscous Lamb vortices which are generated using superposition of one point vortex solutions. The model with $M$ vortices is mathematically described by :
+
+\begin{equation}
+\vartheta(\q) = \sum_{m=1}^{M} \dfrac{\Omega_m(\q-\q_m)}{2\pi\norm{\q-\q_m}^2} \left( 1- \exp\left( -\dfrac{\norm{\q-\q_m}^2}{\delta_m^2}\right) \right)
+\end{equation}	
+with $\Omega_m = \begin{bmatrix}
+	0 & -\omega_m \\ \omega_m & 0
+\end{bmatrix}$, here $\q_m$ is the centre and $\omega_m$, $\delta_m$ are parameters related to its strength and radius of the $m^{\text{th}}$ vortex. We generate current predictions by adding noise as follows: 
+\begin{align}\label{eqmp:nm}
+	&\vartheta(\q,\xib) = ( \mathbf{I} + diag(\mathbf{e}(\xib)) ) \vartheta(\q),
+\end{align}
+where $\mathbf{e(\xib)} \sim \mathcal{N} (\mathbf{0}, \sigma^2 \mathbf{I})$. As stated earlier, neither the true ocean currents nor the noise model is known to the vehicle, which can only query the predictor for noisy realizations $\vartheta(\q,\xib)$ of the currents. 
+
+In a 200$m$ x 200$m$ environment we consider ocean model with $M=5$ Lamb vortices, $\omega \in \{-20,-10,20\}$ and $\delta \in \{10,20\}$. Two agents with $r = 5m$ and $v^{\max} = 1m/s$ seek to navigate to their respective goal locations in $T_f = 400s$ avoiding each other and 4 obstacles with radii $r^o \in \{20,25,30\}m$.
+
+\subsection*{Case S2}
+For Case S2 we consider time-varying Lamb vortices where agents are required to move in a formation. The $200m \times 200m$ time-varying environment is created using $M=2$ Lamb vortices, each with moving centers as the following
+\begin{equation}
+	\q_m(t) = (1 - t/T) \q_m^s  + (t/T)\q_m^e    
+\end{equation}
+where, $\q_m^s$ and $\q_m^e$ are start and end position of the $m^\text{th}$ vortex. In this environment 4 agents with $r = 5m$ and $v^{\max} = 1m/s$ seek to move in a box formation while avoiding 2 obstacles each with radii $r^o = 30m$
+
+\begin{table}[]
+	\caption{Parameters for Case S1 and S2}
+	\label{tab:exp}
+	\resizebox{0.5\textwidth}{!}{
+	\begin{tabular}{lp{2.25cm}rp{3.5cm}}
+	\hline	
+	\multirow{2}{*}{\textbf{Parameters}} & \multicolumn{2}{c}{\textbf{Values}} \\ \cline{2-3} 
+	 & \textbf{Case S1} & \textbf{Case S2} \\ \hline \\
+	 \vspace{0.1cm}$\x^{min}, \x^{max} $ & {$\begin{bmatrix} 0\\0 \end{bmatrix}\begin{matrix}\\ ,\end{matrix} \begin{bmatrix} 200\\200 \end{bmatrix}$} & {$\begin{bmatrix} 0\\0 \end{bmatrix}\begin{matrix}\\ ,\end{matrix} \begin{bmatrix} 200\\200 \end{bmatrix}$} \\
+	$M$ & 5 & 2 \\
+	$\{\q_m\}$ & $\left\{ \begin{bmatrix} 40\\120 \end{bmatrix}\begin{matrix}\\ ,\end{matrix}\begin{bmatrix} 60\\40 \end{bmatrix}\begin{matrix}\\ ,\end{matrix}\begin{bmatrix} 100\\70 \end{bmatrix}\begin{matrix}\\ ,\end{matrix}\begin{bmatrix} 150\\30 \end{bmatrix}\begin{matrix}\\ ,\end{matrix}\begin{bmatrix} 150\\100 \end{bmatrix}\right\}$ & - \\
+	$\{\q_m^s\}$ & - & $\left\{ \begin{bmatrix} 50\\50 \end{bmatrix}\begin{matrix}\\ ,\end{matrix}\begin{bmatrix} 150\\150 \end{bmatrix}\right\}$ \\
+	$\{\q_m^e\}$ & - & $\left\{ \begin{bmatrix} 150\\50 \end{bmatrix}\begin{matrix}\\ ,\end{matrix}\begin{bmatrix} 50\\150 \end{bmatrix}\right\}$ \\
+	$\{\omega_m\}$ & $\{80,-40,-40,-40,-80\}$ & $\{-80,80\}$ \\
+	\vspace{0.1cm}$\{\delta_m\}$ & $\{20,10,10,10,20\}$ & $\{20,20\}$ \\
+	\vspace{0.1cm}$\sigma$ & 0.2 & 0.2 \\
+	\hline \vspace{-0.15cm}\\
+	Agents $N$ & 2 & 4 \\
+	Start Locations & $\left\{ \begin{bmatrix} 25\\75 \end{bmatrix}\begin{matrix}\\ ,\end{matrix}\begin{bmatrix} 80\\20 \end{bmatrix}\right\}$ & $\left\{ \begin{bmatrix} 20\\50 \end{bmatrix}\begin{matrix}\\ ,\end{matrix}\begin{bmatrix} 50\\50 \end{bmatrix}\begin{matrix}\\ ,\end{matrix}\begin{bmatrix} 50\\20 \end{bmatrix}\begin{matrix}\\ ,\end{matrix}\begin{bmatrix} 20\\20 \end{bmatrix}\right\}$ \\
+	Goal Locations & $\left\{ \begin{bmatrix} 180\\25 \end{bmatrix}\begin{matrix}\\ ,\end{matrix}\begin{bmatrix} 150\\170 \end{bmatrix}\right\}$ & $\left\{ \begin{bmatrix} 150\\180 \end{bmatrix}\begin{matrix}\\ ,\end{matrix}\begin{bmatrix} 180\\180 \end{bmatrix}\begin{matrix}\\ ,\end{matrix}\begin{bmatrix} 180\\150 \end{bmatrix}\begin{matrix}\\ ,\end{matrix}\begin{bmatrix} 150\\150 \end{bmatrix}\right\}$ \\
+	\vspace{0.1cm}Waypoints $T$ & 40 & 40 \\
+	\vspace{0.1cm}$T_f$ & 400 $s$ & 900 $s$ \\
+	\vspace{0.1cm}$v^{max}$ & {1 $m/s$} & {1 $m/s$} \\
+	Obstacles & 4 & 2 \\
+	Locations & $\left\{ \begin{bmatrix} 60\\40 \end{bmatrix}\begin{matrix}\\ ,\end{matrix}\begin{bmatrix} 60\\100 \end{bmatrix}\begin{matrix}\\ ,\end{matrix}\begin{bmatrix} 130\\70 \end{bmatrix}\begin{matrix}\\ ,\end{matrix}\begin{bmatrix} 110\\150 \end{bmatrix}\right\}$ & $\left\{ \begin{bmatrix} 100\\40 \end{bmatrix}\begin{matrix}\\ ,\end{matrix}\begin{bmatrix} 100\\160 \end{bmatrix}\right\}$ \\
+	Radius & $\{20,20,30,25\}$ & $\{30,30\}$ \\ \hline
+	\end{tabular}}
+\end{table}
+
+\subsection*{Case S3}
+This case considers navigation with formation constraints in static and time-varying ocean environments. The time-varying environment is created using $M=2$ Lamb vortices, each with moving centers as the following
+\begin{equation}
+	\q_m(t) = (1 - t/T) \q_m^s  + (t/T)\q_m^e    
+\end{equation}
+where, $\q_m^s$ and $\q_m^e$ are start and end position of the $m^\text{th}$ vortex. In this environment 4 agents with $r = 5m$ and $v^{\max} = 5m/s$ seek to move in a box formation. For this case we test the scalability of the algorithms for different mission time $T_f = \{50,200\}$ seconds and various discretization time $\Delta t$ seconds. This leads to problems of varying size and complexity alllowing us to test the scalability of the algorithms.
+
+\subsection*{Case R1}
+For Case R1  we test our algorithm on real ocean environment data from ROMS dataset [9] Southern California Bight area collected on $10^\text{th}$ August 2018. We consider two agents navigating in a $40,000 Km^2$ environment avoiding multiple circular prohibitive zones that may contain islands or ecologically preserved areas. The ocean currents vary from $0.001 m/s$ to $0.69 m/s$, and the agents can travel at a maximum speed of $v^{\max} = 1 m/s$. Ensemble forecasts are generated by adding noise to the ocean currents $\vartheta(\q)$ as in eq. \eqref{eqmp:nm}. The mission times are estimated first, by finding $T_f^{\min}$ i.e. the minimum time required to navigate the distance in a straight line at maximum speed and then adding an allowable delay factor $d$ to obtain the mission time $T_f = T_f^{\min}(1+d)$
+
+We select four configurations as a combination of different start, goal and prohibitive zone locations namely {C1,C2,C3,C4}. Subsequently, we run monte carlo simulations for different values of ensemble noise parameter $\sigma = \{0.1,0.2,0.3\}$ and allowable delay factor $d = \{0.2,0.4,0.6\}$ over the four configurations.
+
+\begin{figure*}[]
+	\centering
+	\begin{subfigure}{0.4\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{plots-new/lamb/N=80/map-T300noise=0.2.eps}
+		\caption{Trajectories}\label{figmp:lamb-a}
+	\end{subfigure}
+	\begin{subfigure}{0.4\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{plots-new/lamb/N=80/metrics-T300noise=0.2.eps}
+		\caption{Metrics}\label{figmp:lamb-b}
+	\end{subfigure}
+
+	\caption{Trajectories and metrics \textbf{Energy}, number of corrections (\textbf{\#Cor}) and percentage of trajectories with collision(\textbf{\%Col}) plots for $N=80$, $T_f=300 s$, and $\sigma=0.2$ for simulated environment with 5 Lamb vortices.}
+	\label{figmp:lamb}
+\end{figure*}
+
+\subsection{Evaluation Metrics}
+The generated ensemble forecast set is split into train and test sets of 80\% and 20\% respectively. For benchmarking, we use the training ensemble to generate trajectories using energy-informed-AStar, EESTO, STOMP and our proposed algorithm EcoNavSCA. Subsequently, we calculate benchmarking metrics over test ensembles for the generated trajectories. The metrics used are: 
+\begin{enumerate}
+	\item \textbf{Energy}: Expected Energy consumed for all agents over test ensembles, calculated as $$E = \sum_{n=1}^N\sum_{\tau=0}^{T-1}\E{0.5c_dU^3_n(\tau,\xib^{test})\Delta t} \text{, where}$$\\ $U_n(\tau,\xib) = \\ \norm{\x_n(\tau+1) - \x_n(\tau) - \vartheta(\x_n(\tau),\xib,t_n(\tau))\Delta t}/\Delta t$ denotes the speed of the agent $n$ relative to the ocean ensemble $\xib$. 
+	\item \textbf{\#Cor}: Expected Number of corrections required per trajectory for adhering to maximum velocity limits over test ensembles
+	\item \textbf{\%Col}: Percentage of trajectories with collision over the monte carlo trials.
+	\item \textbf{Runtime}: Average runtime of each algorithm.
+\end{enumerate}
+\textbf{Energy} and \textbf{\#Cor} are averaged over the test ensemble set.

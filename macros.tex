@@ -1,0 +1,223 @@
+% highlight color
+\colorlet{soulred}{red!20}
+\sethlcolor{soulred}
+
+% These are examples only, please redefine every symbol on your own. 
+%%%%%%% English letters in bold for vectors
+\def \x {{\b{x}}}
+\def \v {{\b{v}}}
+\def \y {{\b{y}}}
+\def \z {{\b{z}}}
+\def \g {{\b{g}}}
+\def \h {{\b{h}}}
+\def \a {{\b{a}}}
+\def \q {{\b{q}}}
+\def \bb {{\b{b}}}
+\def \gb {{\bar{\g}}}
+\def \fb {{\bar{f}}}
+\def \kb {{\bar{k}}}
+\def \Hc {{\mathcal H}}
+
+% English letters in tilde bold
+\def \tx {{\tb{x}}}
+\def \ty {{\tb{y}}}
+\def \tz {{\tb{z}}}
+
+% English letters in hat bold
+\def \hx {{\hb{x}}}
+\def \hy {{\hb{y}}}
+\def \hz {{\hb{z}}}
+\def \ft {{\tilde{f}}}
+
+% English capital letters in bold: for matrices
+\def \A {{\b{A}}}
+\def \B {{\b{B}}}
+\def \C {{\b{C}}}
+\def \N {{\b{N}}}
+\def \I {{\b{I}}}
+
+\def \T {{\mathsf{T}}}
+
+
+% Caligraphic capital letters for sets
+\def \cA {{\c{A}}}
+\def \cB {{\c{B}}}
+\def \cL {{\c{L}}}
+\def \cS {{\c{S}}}
+\def \cF {{\c{F}}}
+\def \cX {{\c{X}}}
+\def \cY {{\c{Y}}}
+
+% bold greek letters for vectors 
+\def \mub {{\bs{\mu}}}
+\def \xib {{\bs{\xi}}}
+\def \nub {{\bs{\nu}}}
+\def \pib {{\bs{\pi}}}
+\def \ep {{\bs{\varepsilon}}}
+\def \del {{\bs{\delta}}}
+\def \om {{\bs{\omega}}}
+\def \ph {{\boldsymbol{\phi}}}
+\def \om {{\bs{\omega}}}
+\def \vc {{\check{\v}}}
+
+% bold greek capital letters for matrices
+\def \Ga {{\bs{\Gamma}}}
+\def \Del {{\bs{\Delta}}}
+\def \Th {{\bs{\Theta}}}
+\def \Om {{\bs{\Omega}}}
+
+
+%% others
+\def \EE {{\mathbb{E}}}
+\def \Rn {{\mathbb{R}}}
+\def \Nn {{\mathbb{N}}}
+
+\def \O {{\mathcal{O}}}
+
+% define your own here: you can also override existing ones
+\def \xs {{\x^\star}}
+\def \e {{\ep}}
+\def \p {{\vartheta}}
+\def \nt {{\tilde{\nabla}}}
+\def \Dt {{\tilde{\Delta}}}
+\def \xh {{\hat{\x}}}
+\def \xhat {{\xh(\x_t,\z_t,\xib_t)}}
+\def \Xc {{\mathcal X}}
+\def \fh {{\hat{f}}}
+\def \vc {{\check{\v}}}
+\def \del {{\boldsymbol{\delta}}}
+\def \p {{\vartheta}}
+\def \nt {{\tilde{\nabla}}}
+\def \Dt {{\tilde{\Delta}}}
+% \def \xh {{\hat{\x}(\x_t^{s+1},\tx^s)}}
+\def \xt {{\x_t^{s+1}}}
+\def \xtt {{\x_{t+1}^{s+1}}}
+\def \xs {{\tx^s}}
+\def \cK {{\mathcal{K}}}
+\def \Ut {{\tilde{U}}}
+\def \ft {{\tilde{f}}}
+\def \fh {{\hat{f}}}
+\def \gt {{\tilde{g}}}
+\def \gbt {{\tilde{\g}}}
+\def \cJ {{\bar{\mathcal{J}}}}
+\def \cI {{\bar{\mathcal{I}}}}
+\def \d {{\b{d}}}
+\def \lam {{\boldsymbol{\lambda}}}
+\def \lamh {{\hat{\lam}}}
+\def \lamt {{\tilde{\lam}}}
+\def \cD {{\c{D}}}
+
+% define your own here: you can also override existing ones
+\def \xs {{\x^\star}}
+\def \e {{\varepsilon}}
+\def \p {{\vartheta}}
+\def \nt {{\tilde{\nabla}}}
+\def \Dt {{\tilde{\Delta}}}
+\def \xh {{\hat{\x}}}
+\def \xhat {{\xh(\x_t,\z_t,\xib_t)}}
+\def \Xc {{\mathcal X}}
+\def \fh {{\hat{f}}}
+\def \vc {{\check{\v}}}
+\def \dt {{\tilde{\del}_\t}}\def \xs {{\x^\star}}
+\def \e {{\varepsilon}}
+\def \p {{\vartheta}}
+\def \nt {{\tilde{\nabla}}}
+\def \Dt {{\tilde{\Delta}}}
+% \def \xh {{\hat{\x}(\x_t^{s+1},\tx^s)}}
+\def \xt {{\x_t^{s+1}}}
+\def \xtt {{\x_{t+1}^{s+1}}}
+\def \xs {{\tx^s}}
+\def \cK {{\mathcal{K}}}
+\def \Ut {{\tilde{U}}}
+\def \ft {{\tilde{f}}}
+\def \fh {{\hat{f}}}
+\def \gt {{\tilde{g}}}
+\def \cJ {{\bar{\mathcal{J}}}}
+\def \cI {{\bar{\mathcal{I}}}}
+\def \d {{\b{d}}}
+\def \lam {{\boldsymbol{\lambda}}}
+\def \cD {{\c{D}}}
+\def \ubx {{\underbar{\b{x}}}}
+\def \uby {{\underbar{\b{y}}}}
+\def \ubz {{\underbar{\b{z}}}}
+
+\renewcommand{\b}[1]{\ensuremath{\mathbf{#1}}} % bold letters
+\newcommand{\bs}[1]{\ensuremath{\boldsymbol{#1}}} % bold symbols
+
+\newcommand{\norm}[1]{\ensuremath{\left\|#1\right\|}} % norm operator
+
+% Common commands
+\newcommand{\colb}[1]{\textcolor{blue}{#1}} % blue colored text 
+\newcommand{\colr}[1]{\textcolor{red}{#1}} % red colored text
+\newcommand{\colo}[1]{\textcolor{purple}{#1}} % red colored text
+\newcommand{\colg}[1]{\textbf{\textcolor{Green}{#1}}} % blue colored text
+
+%%%%%%%%%%%%%% definitions %%%%%%%%%%%%%%
+%%%% Common commands
+\providecommand{\abs}[1]{\lvert#1\rvert}% abs operator
+\renewcommand{\b}[1]{\ensuremath{\mathbf{#1}}} % bold letters
+%\newcommand{\bs}[1]{\ensuremath{\boldsymbol{#1}}} % bold symbols
+\renewcommand{\c}[1]{\ensuremath{\mathcal{#1}}} % caligraphic font
+%\newcommand{\E}[1]{\ensuremath{\EE\left[#1\right]}}  % expectation operator
+%\newcommand{\E}[1]{\ensuremath{\EE\left[#1\right]}}  % expectation operator
+%\newcommand{\Ex}[1]{\ensuremath{\EE[#1]}}  % expectation operator
+%\newcommand{\Ez}[1]{\ensuremath{\EE_{\zeta_t}[#1]}}  % expectation operator
+%\newcommand{\Et}[1]{\ensuremath{\EE_t[#1]}}  % expectation operator
+%\newcommand{\ind}{1\hspace{-1.6mm}1} % indicator function
+%\newcommand{\norm}[1]{\ensuremath{\left\|#1\right\|}} % norm operator
+%\newcommand{\tb}[1]{\ensuremath{\tilde{\mathbf{#1}}}} % tilde bold
+%\newcommand{\hb}[1]{\ensuremath{\hat{\mathbf{#1}}}} % hat bold
+%\newcommand{\mat}[1]{\ensuremath{\begin{bmatrix}#1\end{bmatrix}}} % matrix
+\providecommand{\vect}[1]{\text{vec}\left(#1\right)} % vector operator
+\providecommand{\tr}[1]{\text{tr}\left(#1\right)} % trace
+\providecommand{\dist}[1]{\text{dist}\left(0;#1\right)} % distance
+%\newcommand{\eqtext}[1]{\ensuremath{\stackrel{\text{#1}}{=}}} % text above =
+%\newcommand{\leqtext}[1]{\ensuremath{\stackrel{\text{#1}}{\leq}}} % text above <
+%\newcommand{\geqtext}[1]{\ensuremath{\stackrel{\text{#1}}{\geq}}} % text above >
+%\DeclareMathOperator*{\argmin}{arg\,min} % argmin operator
+\providecommand{\ip}[1]{\langle#1\rangle} % inner product operator
+%\newcommand{\px}[1]{\ensuremath{\mathcal{P}_{\cX}\left(#1\right)}} % projection operator
+%\newcommand{\col}[1]{\textcolor{blue}{#1}} % blue colored text 
+%\newcommand{\colr}[1]{\textcolor{red}{#1}} % red colored text
+%\newcommand{\Oe}[1]{{\mathcal{O}\left(\epsilon^{-#1}\right)}}
+
+\providecommand{\abs}[1]{\lvert#1\rvert}% abs operator
+\renewcommand{\b}[1]{\ensuremath{\mathbf{#1}}} % bold letters
+\renewcommand{\c}[1]{\ensuremath{\mathcal{#1}}} % caligraphic font
+\newcommand{\E}[1]{\ensuremath{\EE\left[#1\right]}}  % expectation operator
+\newcommand{\Ex}[1]{\ensuremath{\EE_{\xib_t}[#1]}}  % expectation operator
+\newcommand{\Ez}[1]{\ensuremath{\EE_{\zeta_t}[#1]}}  % expectation operator
+\newcommand{\Et}[1]{\ensuremath{\EE_{\xib_t}[#1]}}  % expectation operator
+\newcommand{\ind}{1\hspace{-1.6mm}1} % indicator function
+\newcommand{\tb}[1]{\ensuremath{\tilde{\mathbf{#1}}}} % tilde bold
+\newcommand{\hb}[1]{\ensuremath{\hat{\mathbf{#1}}}} % hat bold
+\newcommand{\mat}[1]{\ensuremath{\begin{bmatrix}#1\end{bmatrix}}} % matrix
+\providecommand{\vect}[1]{\text{vec}\left(#1\right)} % vector operator
+\providecommand{\tr}[1]{\text{tr}\left(#1\right)} % trace
+\providecommand{\dist}[1]{\text{dist}\left(0;#1\right)} % distance
+\newcommand{\eqtext}[1]{\ensuremath{\stackrel{\text{#1}}{=}}} % text above =
+\newcommand{\leqtext}[1]{\ensuremath{\stackrel{\text{#1}}{\leq}}} % text above <
+\newcommand{\geqtext}[1]{\ensuremath{\stackrel{\text{#1}}{\geq}}} % text above >
+\DeclareMathOperator*{\argmin}{arg\,min} % argmin operator
+\providecommand{\ip}[2]{\langle #1, #2 \rangle} % inner product operator
+\newcommand{\px}[1]{\ensuremath{\mathcal{P}_{\cX}\left(#1\right)}} % projection operator
+\newcommand{\col}[1]{\textcolor{blue}{#1}} % blue colored text 
+\newcommand{\Oe}[1]{{\mathcal{O}\left(\epsilon^{-#1}\right)}}
+
+\makeatletter
+\newcommand*\Acolorboxed[2][red]{%
+   \let\bgroup{\romannumeral-`}%
+   \@Acolorboxed{#1}#2&&\ENDDNE
+}
+\def\@Acolorboxed#1#2&#3&#4\ENDDNE{%
+  \ifnum0=`{}\fi
+  \setbox\z@\hbox{$\displaystyle#2{}\m@th$\kern\fboxsep \kern\fboxrule}%
+  \edef\@tempa{\kern\wd\z@ & \kern-\the\wd\z@ \fboxsep\the\fboxsep \fboxrule\the\fboxrule}%
+  \@tempa
+  \fcolorbox{#1}{white}{\m@th$\displaystyle#2#3$}%
+} 
+\makeatother
+
+
+\newcommand{\CALGORITHM}{\text{EcoNavSCA}}
+\newcommand{\DALGORITHM}{\text{EcoNavDSCA}}

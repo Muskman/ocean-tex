@@ -1,0 +1,67 @@
+\appendix
+
+\subsection{Choice of surrogate functions}
+\paragraph{Objective Function}
+To create the surrogate function of the minimun energy objective we first express the function compactly as follows: 
+\begin{equation}\label{eq:compactObj}
+	\begin{aligned}
+		\sum_{n=1}^N  \sum_{\tau=0}^{T-1} &\norm{\x_n(\tau+1) - \x_n(\tau) - \vartheta(\x_n(\tau),\xib,\tau) \Delta t}^2_2 \\ 
+		= &\sum_{n=1}^N  \sum_{\tau=0}^{T-1} \norm{A_n(\tau)\ubx - B_n(\tau){\boldsymbol{\vartheta}}(\ubx,\xib)\Delta t}^2_2 \\
+		=& \norm{A\ubx - B\boldsymbol{\vartheta}(\ubx,\xib)\Delta t}^2_2
+	\end{aligned} 	
+\end{equation}
+
+where $\boldsymbol{\vartheta}(\ubx,\xib)$ is the vector that stacks the velocity at all the points in the joint trajectory vector $\ubx$ and $B_n(\tau)$ is the matrix that selects the corresponding elements $\vartheta(\x_n(\tau),\xib,\tau)$ from it. Similarly $A_n(\tau)$ creates a finite difference between consecutive poses in the trajectory of the $n^\text{th}$ agent. We can further write the whole objective function compactly as $\norm{A\ubx - B\boldsymbol{\vartheta}(\ubx,\xib)\Delta t}^2$ where $A$ and $B$ stack the matrices $A_n(\tau)$ and $B_n(\tau)$ respectively over all time instants $\tau\in\{1,2,\cdots,T-1\}$ and for all agents.
+
+Now, to create the surrogate we can linearize the non-convex ocean current field at the current estimate of the trajectory $\ubx^k$
+
+\begin{equation}\label{eq:approxV}
+	\begin{aligned}
+		\boldsymbol{\vartheta}(\ubx,\xib) &\approx \hat{\boldsymbol{\vartheta}}(\ubx,\ubx^k,\xib) \\
+		&= \boldsymbol{\vartheta}(\ubx^k,\xib) + \ip{\nabla \boldsymbol{\vartheta}(\ubx^k,\xib), \ubx - \ubx^k}
+	\end{aligned}
+\end{equation}
+
+Finally we substitute \eqref{eq:approxV} in \eqref{eq:compactObj} and subsequently add $\dfrac{\mu}{2} \norm{\ubx - \ubx^k}^2$ to obtain a strong convex approximation of the sampled objective function.
+
+\paragraph{Tigthened control limit constraint}
+Similar to the objective funtion we can write the LHS of the control limit constraint compactly as
+
+\begin{equation}\label{eq:compactC}
+	\begin{aligned}
+		\norm{\x_n(\tau+1) - \x_n(\tau) - \E{\vartheta(\x_n(\tau),\xib,\tau)}\Delta t} \\ = \norm{A_n(\tau)\ubx - B_n(\tau)\bar{\boldsymbol{\vartheta}}(\ubx)\Delta t}
+	\end{aligned}
+\end{equation}
+where $\bar{\boldsymbol{\vartheta}} = \E{\boldsymbol{\vartheta}}$, now since both LHS and RHS of the inequality are positive we square both sides and find the convex surrogate of the LHS by approximation $\bar{\boldsymbol{\vartheta}}$ as in \eqref{eq:approxV} and substituting in square of \eqref{eq:compactC}
+
+\paragraph{Collision avoidance constraint \eqref{eqmp:nc_obs1}}
+
+Firstly, we express the obstacle aviodance constraint in \eqref{eqmp:nc_obs1} for $n^\text{th}$ agent at $t^\text{th}$ time instant in a compact form as:
+\begin{equation}\label{eq:compactC1}
+	\begin{aligned}
+		\norm{\x_n(\tau) - \x^o} &\geq r^o + r_n \\
+		- \norm{B_n(\tau)\ubx - \x^o}^2 &\leq -(r^o + r_n)^2
+ 	\end{aligned}
+\end{equation}
+Now we linearize the non-convex part of LHS aroun $\ubx^k$ and subtract RHS from both sides to obtain the convex and smooth surrogate of the constraint:
+\begin{equation}
+	\begin{aligned}
+		2 (\x^o -{B_n(\tau)}{\ubx^k})^\top B_n(\tau) \ubx + \qquad \qquad \qquad\qquad \\ \norm{B_n(\tau)\ubx^k}^2 - \norm{\x^o}^2 + (r^o + r_n)^2 \leq 0
+	\end{aligned}
+\end{equation}
+We apply a similar technique over the inter agent collision avoidance constraint \eqref{eqmp:nc_obs2}
+\begin{equation}\label{eq:compactC2}
+	\begin{aligned}
+		\norm{\x_i(\tau) - \x_j(\tau)} &\geq r_i + r_j \\
+		- \norm{(B_i(\tau)-B_j(\tau))\ubx}^2 &\leq -(r_i + r_j)^2\\
+		- \norm{C_{ij}(\tau)\ubx}^2 &\leq -(r_i + r_j)^2
+ 	\end{aligned}
+\end{equation}
+where $C_{ij}(\tau) = B_i(\tau)-B_j(\tau)$
+The surrogate after linearizing the non-convex part in \eqref{eq:compactC2} is
+\begin{equation}
+	\begin{aligned}
+		-2{\ubx^k}^\top C_{ij}(\tau)^\top C_{ij}(\tau) \ubx + \norm{C_{ij}(\tau) \ubx^k}^2 + (r_i + r_j)^2 \leq 0
+	\end{aligned}
+\end{equation}
+

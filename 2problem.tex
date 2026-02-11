@@ -1,0 +1,81 @@
+\section{Problem Formulation}\label{sec:pf}
+
+In this section, we formulate the problem of designing the energy-optimal trajectories of $N$ agents, while avoiding $N_{obs}$ obstacles. We first develop a centralized formulation followed by an agent level formulation that helps us to develop an asynchronous decentralized approach in Section~\ref{sec:alg}. Mathematically, the problem entails finding a collection of $T$ waypoints $\{\x_n(\tau)\}_{\tau=1}^T$ for each agent $n \in [1, \cdots, N]$, collected in the super-vector $\underbar{\x} \in \Rn^{2NT}$. The waypoints are equally spaced at intervals of $\Delta t = T^f/T$ seconds where $T^f$ is the given time horizon for $n^{th}$ agent. The $n^{th}$ agent starts at a given location $\x_n^s $ and wants to reach the goal location $\x_n^g$, such that $\x_n(T) = \x_n^g$. For collision avoidance, we assume that the agents and the obstacles have a circular shape with radii $r_n$ and $\{r_j^o\}_{j=1}^{N_{obs}}$, respectively. Finally, consider the agent's movement from $\x_n(\tau)$ to $\x_n(\tau+1)$, where $0\leq \tau \leq T-1$. The control input \textemdash\ and consequently, the energy \textemdash\ for the given time inverval $\tau$ can be considered proportional to the quantity $\norm{\x_n(\tau+1) - \x_n(\tau) - \vartheta(\x_n(\tau),\xib,\tau)\Delta t}^2$. Here, the term $\vartheta(\x_n(\tau),\xib,\tau)\Delta t$ approximates the $n^{th}$ vehicle's displacement without any control input at time index $\tau$. Hence, the vehicle should seek to minimize the cumulative energy input while ensuring that the magnitude of the control input does not exceed the vehicle specifications, denoted by $v_n^{\max}$. In summary, the problem can be written as 
+\begin{subequations}\label{eqmp}
+	\begin{align}
+		\min_{\underbar{\x}} &\sum_{n=1}^N  \sum_{\tau=0}^{T-1} \EE[\norm{\x_n(\tau+1) - \x_n(\tau) - \vartheta(\x_n(\tau),\xib,\tau) \Delta t}^2] \label{eqmpa} \\
+		\text{s.t. } &  \x_n(T) = \x^g_n  \label{eqmp:term}\\
+		&F \ubx - b = 0 \label{eqmp:fc} \\
+		&\norm{\x_n(\tau) - \x^o} \geq r^o + r_n, \hspace{0.9cm} \forall ~\tau, n \label{eqmp:nc_obs1}  \\
+		&\norm{\x_n(\tau) - \x_m(\tau)} \geq r_n + r_m, \hspace{0.2cm} \forall ~\tau, n, m\neq n \label{eqmp:nc_obs2} \\
+		\Acolorboxed[red]{\hspace{7mm}&\hspace{-7mm}\norm{\x_n(\tau+1) - \x_n(\tau)- \vartheta(\x_n(\tau),\xib,\tau)\Delta t} \leq v_n^{\max}\Delta t \hspace{2mm} \forall ~\tau, n, \xib} \label{eqmp:vr_max}
+	\end{align}
+\end{subequations}
+where the objective seeks to minimize the cumulative energy consumption averaged over the given ensembles, \eqref{eqmp:term} enforces the termination condition, \eqref{eqmp:fc} multi-agent formation constraint, \eqref{eqmp:nc_obs1}-\eqref{eqmp:nc_obs2} ensure that the vehicles maintain safe distances from each other and from the obstacle, and \eqref{eqmp:vr_max} limits the maximum control input for every agent, time, and prediction in ensemble. 
+
+\subsection{Reformulating the control limit constraint}
+
+The control limit equaltion \eqref{eqmp:vr_max} contains an impractically large number of constraints, one for each realization of $\xib$, and renders the problem difficult to solve. To avoid this issue, we consider a more stringent reformulation of the constraint that implies \eqref{eqmp:vr_max}. To this end, we assume that the ensemble forecasts have a uniformly bounded support, i.e., $\norm{\vartheta(\x,\xib,\tau)-\E{\vartheta(\x,\xib,\tau)}}\leq \Delta\vartheta^{\max}$ for $\x\in \cB$. Introducing $\E{\vartheta(\x_n(\tau),\xib,\tau)}\Delta t$ inside the norm on the left of \eqref{eqmp:vr_max} and  using the triangle inequality, we observe that
+\begin{align}
+	&\norm{\x_n(\tau+1) - \x_n(\tau)- \vartheta(\x_n(\tau),\xib,\tau)\Delta t} \\
+	& \leq \norm{\x_n(\tau+1) - \x_n(\tau) - \E{\vartheta(\x_n(\tau),\xib,\tau)}\Delta t} \nonumber\\
+	&+\Delta t\colb{\norm{\vartheta(\x_n(\tau),\xib,\tau)-\E{\vartheta(\x_n(\tau),\xib,\tau)}}} \nonumber \\
+	&\leq \norm{\x_n(\tau+1) - \x_n(\tau) - \E{\vartheta(\x_n(\tau),\xib,\tau)}\Delta t} + \Delta \vartheta^{\max}\Delta t. \nonumber
+\end{align}
+Hence, the constraint 
+\begin{align}
+	\hspace{-0.2cm}\Acolorboxed[green]{\small\norm{\x_n(\tau+1) - \x_n(\tau) - \E{\vartheta(\x_n(\tau),\xib,\tau)}\Delta t} &\leq 
+	(v_n^{\max}-\Delta\vartheta^{\max})\Delta t} \label{eqmp:vr_max_s}
+\end{align}
+is the tightened version of \eqref{eqmp:vr_max}. It can be seen that if we design a trajectory that satisfies \eqref{eqmp:vr_max_s}, then it would automatically satisfy \eqref{eqmp:vr_max}. However, the tightening might result in slightly conservative trajectories but allows for better handling of large number of constraints one for each ensemble. We observe that the tightened problem \eqref{eqmpa}-\eqref{eqmp:nc_obs2},\eqref{eqmp:vr_max_s} admits the structure of a stochastic optimization problem outlined in the following subsection in \eqref{pcs}.
+
+\iffalse
+\subsection{Deterministic problem}
+Multi-agent trajectory optimization problem can be formulated as non-convex optimization problem
+
+\vspace{0.1cm} \noindent\textbf{Problem D:} (Deterministic Non-convex Optimization Problem) \vspace{-0.1cm}
+\begin{align}\label{pcd}
+	\min_{\ubx} & ~ f(\ubx) \tag{$\mathcal{P}_D$}\\
+	\text{s. t. } & ~ g_i(\ubx) \leq 0, & i = 1, \ldots, I  \nonumber  \\
+	& ~ h_j(\ubx) = 0, & j = 1, \ldots, J	\nonumber
+\end{align}
+\fi
+
+The above Multi-agent trajectory optimization problem \eqref{eqmpa}-\eqref{eqmp:nc_obs2},\eqref{eqmp:vr_max_s} can be expressed as a general stochastic non-convex optimization problem of the form \eqref{pcs}. The stochastic problem aims to minimize the expected value of the stochastic energy cost $f(\ubx,\xib)$ with deterministic constraints. 
+
+\vspace{0.1cm} \noindent\textbf{Problem C:} (Centralized Problem) \vspace{-0.1cm}
+\begin{align}\label{pcs}
+	\min_{\ubx} & ~ \E{f(\ubx,\xib)} \tag{$\mathcal{P}_C$}\\
+	\text{s. t. } & ~ \mathbf{g}(\ubx) \leq 0 \nonumber  \\
+	& ~ \mathbf{h}(\ubx) = 0	\nonumber
+\end{align}
+
+\noindent where $\ubx$ is the vector of stacked waypoints $x_n(\tau) \in \mathbb{R}^2$ at all time indexes $\tau$ over the planning horizon $T$ for all the agents $n \in [1,\dots,N]$ . Essentially, $\ubx = [\x_1^\top \dots \x_N^\top]^\top ~ \in \mathbb{R}^{2NT}$  with $\x_n = [x_n(1)^\top \dots x_n(T)^\top]^\top$. The objective function $f$ represents the energy cost i.e. control effort of the agent trajectories, $\mathbf{g}$ represents obstacle and inter-agent collision avoidance and displacement limit constraints. Finally, the equality constraints $\mathbf{h}$ encodes desired initial, intermediate, final positions and formation constraints. 
+
+In general it is challenging to solve the non-convex problem directly. A popular strategy is to use Successive Convex Approximation (SCA) \cite{liu2019stochastic}. Starting from an initial point $\ubx^0$ SCA proceed by constructing a convex approximation of the original problem at the current iterate $\ubx^k$. The convex problem is then solved to generate the next iterate $\ubx^{k+1}$. The process is repeated until convergence. 
+
+Recently, advances have been made to solve stochastic non-convex optimization problem of the form \eqref{pcs} \cite{cannelli2017asynchronous1}. Stochastic successive convex approximation \cite{liu2019stochastic,ye2019stochastic} are a promising tools in this regard. Rather than using a general purpose solver we aim to solve the stochastic optimization problem using a specialized accelerated momentum based Stochastic SCA solver developed in the recent work \cite{idrees2024constrained}. The advantage of using such an accelerated solver is that it can surpass general non-convex optimization methods that do not use momentum based updates. % As we show in our results section that our method is able to escape shallow local minima and achieves a faster convergence than state of the art methods.
+
+Now, for the purpose of developing an asynchronous decentralized algorithm we now express the problem at the agent level.
+
+\noindent \textbf{Problem D:} (Agent-Level Problem) \vspace{-0.1cm}
+\begin{align}\label{pcm}
+	\min_{\x_n} & ~ \E{{f_n}(\x_n,\xib)} \tag{$\mathcal{P}_D$}\\ % ~ + \sum_{m \in \mathcal{Q}_n} f_{nm}(\x_n,\x_m) \tag{$\mathcal{P}_M$}\\
+	\text{s. t. } & ~ \mathbf{g}_n(\ubx_n) \leq 0 \nonumber  \\
+	& ~ \mathbf{h}_n(\ubx_n) = 0	\nonumber \\
+	& ~ \g_{nm}(\x_n,\x_m) \leq 0, \forall ~ m \neq n \nonumber \\
+	& ~ \h_{nm}(\x_n,\x_m) = 0, \forall ~ m \in \mathcal{F}_n \nonumber
+\end{align}
+
+\noindent here $\E{{f_n}(\x_n,\xib)}$ represents the energy cost of the $n^{th}$ agent and $\mathbf{g}_n(\ubx_n)$ represents the obstacle and displacement limit constraints, $\mathbf{h}_n(\ubx_n)$ represents the desired initial, intermediate and final positions for the $n^{th}$ agent. We also have $g_{nm}(\x_n,\x_m)$ that represents the inter-agent collision avoidance constraint between the $n^{th}$ and $m^{th}$ agent and $h_{nm}(\x_n,\x_m)$ represents the formation constraint link between the $n^{th}$ and $m^{th}$ agent. The problem can be equivalently reformulated by migrating the inter-agent constraints to the objective function using the penalty term $f_{nm}(\x_n,\x_m) = w_g \max(0,\g_{nm}(\x_n,\x_m)) + w_h \norm{\h_{nm}(\x_n,\x_m)}^2$. Where $w_g$ and $w_h$ are the weights associated with the inter-agent collision avoidance and formation penalty terms respectively. Assuming $\h_{m,n} (\x_n,\x_m) = 0 ~ \forall ~ m\notin \mathcal{F}_n$, the problem can now be written as
+
+\noindent \textbf{Problem M:} (Reformulated Agent-Level Problem) \vspace{-0.1cm}
+\begin{align}\label{pcmn}
+	\min_{\x_n} & ~ \E{{f_n}(\x_n,\xib)} + \sum_{m \neq n} f_{nm}(\x_n,\x_m) \tag{$\mathcal{P}_N$}\\
+	\text{s. t. } & ~ \mathbf{g}_n(\ubx_n) \leq 0 \nonumber  \\
+	& ~ \mathbf{h}_n(\ubx_n) = 0	\nonumber 
+\end{align}
+
+% The reformulated problem helps us design an asynchronous decentralized algorithm where each agent solves its own local optimization problem independently and communicates its solution with the other agents in the neighborhood.
+
+As we will see in the subsequent section \ref{sec:alg:dec} the reformulated problem helps us design the privacy-preserving asynchronous decentralized algorithm where each agent keeps their forecast information private and only share their trajectory for collaboration with other agents.
